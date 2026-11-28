@@ -31,6 +31,16 @@ CREATE TABLE IF NOT EXISTS meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS sealed_rules (   -- one per visitor session, never updated
+    session   TEXT PRIMARY KEY,
+    rule      TEXT NOT NULL,               -- JSON
+    sealed_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS usage (          -- on disk, so limits survive a cold start
+    bucket TEXT PRIMARY KEY,
+    day    TEXT NOT NULL,
+    count  INTEGER NOT NULL
+);
 """
 
 _lock = threading.Lock()
@@ -58,11 +68,51 @@ def record_event(conn, kind: str, source: str, payload: dict, external_id: str |
 
 
 def count_events(conn) -> int:
-    return conn.execute("SELECT COUNT(*) FROM events").fetchone()[0]
+    with _lock:
+        return conn.execute("SELECT COUNT(*) FROM events").fetchone()[0]
+
+
+def seal_rule(conn, session: str, rule: dict) -> bool:
+    """Seal a session's rule. Returns False if it already has one: there is
+    deliberately no function that edits a sealed rule."""
+    with _lock:
+        cur = conn.execute(
+            "INSERT OR IGNORE INTO sealed_rules (session, rule, sealed_at) VALUES (?, ?, ?)",
+            (session, json.dumps(rule), time.time()),
+        )
+        conn.commit()
+        return cur.rowcount == 1
+
+
+def get_rule(conn, session: str) -> dict | None:
+    with _lock:
+        row = conn.execute("SELECT rule FROM sealed_rules WHERE session = ?", (session,)).fetchone()
+    return json.loads(row["rule"]) if row else None
+
+
+def take(conn, limits: dict[str, int]) -> bool:
+    """Use one unit from every bucket, or from none if any is spent for the day."""
+    day = time.strftime("%Y-%m-%d", time.gmtime())
+    with _lock:
+        conn.execute("DELETE FROM usage WHERE day <> ?", (day,))
+        for bucket, limit in limits.items():
+            row = conn.execute("SELECT count FROM usage WHERE bucket = ?", (bucket,)).fetchone()
+            if row and row["count"] >= limit:
+                conn.commit()
+                return False
+        for bucket in limits:
+            conn.execute(
+                "INSERT INTO usage (bucket, day, count) VALUES (?, ?, 1) "
+                "ON CONFLICT(bucket) DO UPDATE SET count = count + 1",
+                (bucket, day),
+            )
+        conn.commit()
+        return True
 
 
 def get_meta(conn, key: str, default=None):
-    row = conn.execute("SELECT value FROM meta WHERE key = ?", (key,)).fetchone()
+    with _lock:
+        row = conn.execute("SELECT value FROM meta WHERE key = ?", (key,)).fetchone()
     return json.loads(row["value"]) if row else default
 
 
