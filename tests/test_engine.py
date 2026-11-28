@@ -74,6 +74,14 @@ class StorageTests(unittest.TestCase):
         self.assertFalse(db.seal_rule(self.conn, "a", rule("betting", 99)))
         self.assertEqual(before, engine.fingerprint(db.get_rule(self.conn, "a")))
 
+    def test_rules_expire_after_a_day_and_are_deleted(self):
+        db.seal_rule(self.conn, "old", rule("betting"))
+        self.conn.execute("UPDATE sealed_rules SET sealed_at = sealed_at - ?", (db.RULE_LIFETIME + 1,))
+        self.assertIsNone(db.get_rule(self.conn, "old"))
+        db.seal_rule(self.conn, "new", rule("betting"))
+        left = [r["session"] for r in self.conn.execute("SELECT session FROM sealed_rules")]
+        self.assertEqual(left, ["new"])
+
     def test_sessions_do_not_share_rules(self):
         db.seal_rule(self.conn, "a", rule("betting"))
         self.assertIsNone(db.get_rule(self.conn, "b"))

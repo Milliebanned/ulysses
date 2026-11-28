@@ -148,6 +148,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(503, {"error": "The sample voice isn't available right now."})
         if route in ("/", "/index.html"):
             return self._file(STATIC / "index.html")
+        if route in ("/docs", "/docs/"):
+            return self._file(STATIC / "docs.html")
         if route.startswith("/static/"):
             target = (STATIC / route[len("/static/"):]).resolve()
             if STATIC.resolve() in target.parents:
@@ -226,7 +228,10 @@ class Handler(BaseHTTPRequestHandler):
             print(f"argue failed: {e}", flush=True)
             tactics = None
         # Read the rule from disk again instead of assuming it's the same.
-        after = engine.fingerprint(db.get_rule(CONN, session))
+        current = db.get_rule(CONN, session)
+        if current is None:  # it expired while Gemini was answering
+            return self._json(409, {"error": "Your rule has expired. Seal a new one."})
+        after = engine.fingerprint(current)
         self._json(200, {"tactics": tactics, "before": before, "after": after, "held": before == after})
 
 

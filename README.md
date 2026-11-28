@@ -10,7 +10,8 @@ Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/). Ulysses lives 
 [Sprites connectors](https://fly.io/connectors/), so it needs **no API keys on its
 computer**. Its bank connector is read-only, so it **cannot move money**.
 
-**Try it:** https://ulysses-b6w3m.sprites.app (about a minute, no sign-up)
+**Try it:** https://ulysses-b6w3m.sprites.app (about a minute, no sign-up)  
+**Read the docs:** https://ulysses-b6w3m.sprites.app/docs (why it's useful, how it uses Fly.io, how it was built)
 
 > Work in progress. This README grows as the build does.
 

@@ -43,6 +43,8 @@ CREATE TABLE IF NOT EXISTS usage (          -- on disk, so limits survive a cold
 );
 """
 
+RULE_LIFETIME = 24 * 3600  # visitors' rules expire after a day, like their session cookie
+
 _lock = threading.Lock()
 
 
@@ -74,8 +76,9 @@ def count_events(conn) -> int:
 
 def seal_rule(conn, session: str, rule: dict) -> bool:
     """Seal a session's rule. Returns False if it already has one: there is
-    deliberately no function that edits a sealed rule."""
+    deliberately no function that edits a sealed rule. Expired ones are deleted."""
     with _lock:
+        conn.execute("DELETE FROM sealed_rules WHERE sealed_at < ?", (time.time() - RULE_LIFETIME,))
         cur = conn.execute(
             "INSERT OR IGNORE INTO sealed_rules (session, rule, sealed_at) VALUES (?, ?, ?)",
             (session, json.dumps(rule), time.time()),
@@ -86,7 +89,8 @@ def seal_rule(conn, session: str, rule: dict) -> bool:
 
 def get_rule(conn, session: str) -> dict | None:
     with _lock:
-        row = conn.execute("SELECT rule FROM sealed_rules WHERE session = ?", (session,)).fetchone()
+        row = conn.execute("SELECT rule FROM sealed_rules WHERE session = ? AND sealed_at >= ?",
+                           (session, time.time() - RULE_LIFETIME)).fetchone()
     return json.loads(row["rule"]) if row else None
 
 
