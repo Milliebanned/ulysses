@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ulysses</title>
+<style>
+  :root {
+    --bg: #f7f4ee; --ink: #1d1b18; --muted: #6b655c; --line: #e2dccf;
+    --accent: #7a3e1d; --ok: #2f6b3a; --off: #a3372b; --card: #fffdf9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15130f; --ink: #efe9df; --muted: #a39b8e; --line: #2f2b24;
+            --accent: #e0a070; --ok: #7cc48a; --off: #e98b7f; --card: #1d1a15; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 17px/1.55 Georgia, "Iowan Old Style", serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 56px 16px 80px; }
+  .kicker { font: 600 12px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .14em;
+            text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 44px; line-height: 1.1; margin: 12px 0 16px; font-weight: 600; }
+  p.lede { font-size: 20px; color: var(--muted); margin: 0 0 36px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  h2 { font: 600 14px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .06em;
+       text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
+  li { font: 15px/1.4 ui-sans-serif, system-ui, sans-serif; display: flex; gap: 8px; align-items: center; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); flex: none; }
+  .on .dot { background: var(--ok); } .no .dot { background: var(--off); }
+  .keys { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line);
+          font: 15px/1.4 ui-sans-serif, system-ui, sans-serif; color: var(--muted); }
+  .keys strong { color: var(--ok); }
+  @media (max-width: 420px) { h1 { font-size: 34px; } ul { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Ulysses</div>
+  <h1>Works for the best version of you.</h1>
+  <p class="lede">You set the rules while you're thinking clearly. When you're not,
+    Ulysses holds you to them, in your own voice.</p>
+
+  <section class="card" aria-live="polite">
+    <h2>Connected through Fly Sprites</h2>
+    <ul id="connectors"><li>Checking…</li></ul>
+    <div class="keys" id="keys"></div>
+  </section>
+</main>
+<script>
+  const labels = { gemini: "Gemini — understanding & decisions", era: "Era — bank (read-only)",
+    agentmail: "AgentMail — inbox", pinecone: "Pinecone — memory", box: "Box — sealed rules",
+    apify: "Apify — scam reports", deepgram: "Deepgram — voice", telegram: "Telegram — your phone" };
+  fetch("/api/status").then(r => r.json()).then(d => {
+    const ul = document.getElementById("connectors");
+    ul.innerHTML = "";
+    for (const [k, ok] of Object.entries(d.connectors || {})) {
+      const li = document.createElement("li");
+      li.className = ok ? "on" : "no";
+      li.innerHTML = '<span class="dot"></span>';
+      li.append(labels[k] || k);
+      ul.append(li);
+    }
+    document.getElementById("keys").innerHTML =
+      'API keys stored on this computer: <strong>' + d.keys_on_this_machine + '</strong>';
+  }).catch(() => {
+    document.getElementById("connectors").innerHTML = "<li>Status unavailable.</li>";
+  });
+</script>
+</body>
+</html>
