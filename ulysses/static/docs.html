@@ -181,7 +181,7 @@ hits += [p for p in notes if scores[f"n{p['id']}"] &gt;= engine.REMIND_AT]</code
   <div class="scroll"><table>
     <thead><tr><th>Connector</th><th>What it does</th><th>Status</th></tr></thead>
     <tbody>
-      <tr><td>AgentMail</td><td>Reads Ulysses’s own inbox. AgentMail’s separate signal tells Ulysses when email arrives.</td><td><b class="live">Proven</b></td></tr>
+      <tr><td>AgentMail</td><td>Reads Ulysses’s own inbox. AgentMail’s separate signal tells Ulysses when email arrives. The public demo has its own inbox and a read-only key. Its page checks for mail while you wait, instead of using that signal.</td><td><b class="live">Proven</b></td></tr>
       <tr><td>Google Gemini</td><td>Checks events against your rules, and pulls out facts for number rules</td><td><b class="live">Proven</b></td></tr>
       <tr><td>Telegram, through Custom API</td><td>Sets and seals rules, and sends your recording to your phone</td><td><b class="live">Proven</b></td></tr>
       <tr><td>Era</td><td>Reads bank activity. It has read a practice account, but hasn’t sent an alert from a real payment.</td><td><b class="part">Tested</b></td></tr>
@@ -203,6 +203,7 @@ POST {gateway_base_url}/v1beta/decisions</code></pre>
     <tbody>
       <tr><td>Ulysses missed pressure from other people</td><td>We had only asked what <em>the owner</em> was doing. We now also ask whether someone is pushing them to break a rule. On 16 sample emails, it went from catching <strong>5 of the 9 matches to all 9</strong>, with no wrong warnings.</td></tr>
       <tr><td>Fly’s AgentMail connector wouldn’t open emails by their ID</td><td>We read each email through its thread.</td></tr>
+      <tr><td>The public demo could have reached private connections</td><td>We limited private email, Telegram, bank and Box connections to the private Sprite. From the public Sprite, Fly refused all four with a 403 error. The demo’s email key couldn’t find the private inbox.</td></tr>
       <tr><td>Wake-up signals could be faked</td><td>They need a secret. The email signal only means “go and check,” so Ulysses ignores what it says.</td></tr>
       <tr><td>Calendar invitations weren’t enough</td><td>Events you add for yourself usually aren’t emailed. Ulysses can now read your own calendar’s private feed.</td></tr>
       <tr><td>A scammer could imitate Gmail’s confirmation code</td><td>A test caught this. We now check the sender’s actual address, not the name they chose, and skip email AgentMail couldn’t verify.</td></tr>

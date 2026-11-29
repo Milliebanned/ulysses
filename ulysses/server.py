@@ -32,7 +32,7 @@ PUBLIC = {"app.css", "app.js", "docs.css", "docs.js"}  # the private setup page 
 PAGES = {"/": "index.html", "/docs": "docs.html", "/docs/": "docs.html"}
 MAX_BODY = 4096
 MAX_SIGNAL = 1_000_000  # an AgentMail signal can include a whole email, which is ignored
-MAIL_EVERY = 10  # seconds between backup inbox checks, however many people are waiting
+MAIL_EVERY = 4  # seconds between inbox checks, however many visitors are waiting
 # Daily limits that protect the free tiers: (per session, per address, everyone).
 LIMITS = {"seal": (20, 40, 400), "event": (60, 120, 1500)}
 SLOTS = threading.BoundedSemaphore(8)
@@ -60,8 +60,8 @@ def setting(key: str) -> str:
     return value
 
 
-def backup_mail_check() -> None:
-    """Covers a missed signal. Everyone waiting shares one check every few seconds."""
+def check_inbox() -> None:
+    """Used while a visitor waits for their email. Everyone waiting shares one check every few seconds."""
     global last_mail_check
     with mail_gate:
         if time.time() - last_mail_check < MAIL_EVERY:
@@ -148,8 +148,8 @@ class Handler(BaseHTTPRequestHandler):
         if route == "/api/mail":
             try:
                 status = DEMO.mail_status(self._session())
-                if status["result"] is None and self.path.endswith("?backup"):
-                    backup_mail_check()
+                if status["result"] is None and self.path.endswith("?check"):
+                    check_inbox()
                     status = DEMO.mail_status(self._session())
                 return self._json(200, status)
             except DemoError as e:

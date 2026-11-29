@@ -311,21 +311,24 @@ async function startMail() {
   $("mail-panel").hidden = false;
 }
 
-$("mail-link").addEventListener("click", () => {
+function watchForMail() {
   allowSound();
-  $("mail-state").textContent = "Once you've sent it, keep this page open so you can watch. Your own Ulysses doesn't need a page open.";
+  $("mail-state").textContent = "Once you've sent it, keep this page open. While you wait, it has Ulysses check the demo inbox every few seconds. Your own Ulysses doesn't need a page open.";
   clearTimeout(mailTimer);
   waitForMail(sealed, Date.now());
-});
+}
 
-// AgentMail's signal usually starts the check. After 20 seconds, the page also
-// asks for a backup check, in case the signal was missed.
+$("mail-link").addEventListener("click", watchForMail);
+$("mail-sent").addEventListener("click", watchForMail);
+
+// While a visitor waits, the page has the demo check its inbox every few seconds.
+// The private agent doesn't need a page open: new email wakes it.
 async function waitForMail(mine, started) {
   if (!mine || mine !== sealed) return;
   const elapsed = Date.now() - started;
   let problem = "";
   try {
-    const { result } = await request(`/api/mail${elapsed > 20000 ? "?backup" : ""}`);
+    const { result } = await request("/api/mail?check");
     if (mine !== sealed) return;
     if (result && !busy) return showMail(result);
   } catch (error) {
@@ -349,7 +352,7 @@ function showMail(result) {
   knot("Your real email arrived", `AgentMail received it at ${clock(result.arrived)}.`);
   knot("Ulysses read it", result.signaled
     ? `AgentMail's signal reached Ulysses, and it finished checking ${Math.max(0, result.checked - result.arrived).toFixed(1)} seconds after the email arrived.`
-    : "AgentMail's signal hadn't done the job yet, so a backup check found the email.");
+    : `It finished checking ${Math.max(0, result.checked - result.arrived).toFixed(1)} seconds after the email arrived. This page had it check the demo inbox. Your own Ulysses can be woken by new email, with no page open.`);
   showResult(result);
 }
 
