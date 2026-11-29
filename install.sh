@@ -16,10 +16,22 @@ case "$NAME" in
   *[!a-z0-9-]*|-*|*-|"") echo "Use only lowercase letters, numbers and hyphens in the name."; exit 1 ;;
 esac
 
+# Fly's tool is usually installed in one of these folders, which a new Mac doesn't search.
+PATH="$HOME/.local/bin:$HOME/bin:$HOME/.bin:$PATH"
+export PATH
+
 if ! command -v sprite >/dev/null 2>&1; then
-  echo "First install Fly's sprite tool: https://docs.fly.io/sprites/quickstart"
-  echo "Then run this again."
-  exit 1
+  echo "Ulysses needs Fly's Sprite tool, which isn't on this computer yet."
+  printf "Install it from sprites.dev now? Type y, then press Return: "
+  read -r ANSWER || ANSWER=""
+  case "$ANSWER" in
+    y|Y|yes|Yes|YES) curl -fsSL https://sprites.dev/install.sh | sh ;;
+    *) echo "OK, nothing was installed. Run this again when you're ready."; exit 1 ;;
+  esac
+  if ! command -v sprite >/dev/null 2>&1; then
+    echo "Fly's tool didn't install. See https://docs.fly.io/sprites/cli/installation"
+    exit 1
+  fi
 fi
 
 sp() { cmd="$1"; shift; if [ -n "$ORG" ]; then sprite "$cmd" -o "$ORG" "$@"; else sprite "$cmd" "$@"; fi; }
@@ -27,7 +39,7 @@ sp() { cmd="$1"; shift; if [ -n "$ORG" ]; then sprite "$cmd" -o "$ORG" "$@"; els
 if ! SPRITES="$(sp list 2>/dev/null)"; then
   echo "Sign in to Fly in the browser window that opens."
   sprite login
-  SPRITES="$(sp list)"
+  SPRITES="$(sp list)" || { echo "That sign-in didn't work. Please run this again."; exit 1; }
 fi
 
 if printf '%s\n' "$SPRITES" | tr -s '[:space:]' '\n' | grep -qx "$NAME"; then

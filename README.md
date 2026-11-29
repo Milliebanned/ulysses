@@ -67,14 +67,14 @@ The phone is on the page, and the demo never sends email or messages anyone.
 ## Get your own Ulysses
 
 Everyone runs their own copy, on their own Fly account with their own connections. Nobody shares a Ulysses.
-You need a Mac or Linux computer, a Fly account, Fly's
-[`sprite` tool](https://docs.fly.io/sprites/quickstart) and Telegram. If you don't use a terminal,
+You need a Mac or Linux computer, a Fly account, a Google account for Gemini, and Telegram. The installer asks before
+adding Fly's `sprite` tool. If you don't use a terminal,
 someone you trust can do this part. They'll be able to control your Ulysses if they can access your Fly account.
 
+**New to this? Follow the [illustrated step-by-step guide](https://ulysses-b6w3m.sprites.app/start).**
+
 ```sh
-git clone https://github.com/Milliebanned/ulysses
-cd ulysses
-./install.sh
+cd ~ && curl -fsSL https://github.com/Milliebanned/ulysses/archive/refs/heads/main.tar.gz | tar xz && cd ulysses-main && ./install.sh
 ```
 
 This makes your Ulysses and prints a **private link to its setup page**. The page helps you:
@@ -88,7 +88,7 @@ You add each connector in Fly's dashboard, because Fly doesn't let an app add th
 to enter. Fly keeps the keys, and Ulysses never sees them.
 
 Then set a rule in Telegram, record your voice, seal it and **close everything**. Send `/setup` to your bot whenever
-you want to connect something else. Run `./install.sh` again to update Ulysses. Your rules and settings are kept.
+you want to connect something else. Run the same command again to update Ulysses. Your rules and settings are kept.
 
 The services have their own accounts, limits and prices. Fly charges for anything beyond your plan's included usage.
 
