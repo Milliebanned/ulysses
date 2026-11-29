@@ -1,11 +1,12 @@
 """The private Ulysses: one person's agent, on their own Sprite.
 
-Only three things can wake it: Telegram, the email bell and the timer. The email
-bell and the timer are just doorbells. What they send is ignored, and Ulysses
-reads what's new through its own connectors, so a fake one can't slip in a fake event.
+Telegram, the email bell and the timer can wake it. The email bell and the timer
+are just doorbells. What they send is ignored, and Ulysses reads what's new through
+its own connectors, so a fake one can't slip in a fake event. The setup page holds
+nothing private, and its data needs the key from a private link.
 
-    python3 -m ulysses.home setup --url https://... [--inbox a@agentmail.to] [--bank] [--calendar] [--timezone ...]
-    python3 -m ulysses.home            # run the service on port 8080
+    python3 -m ulysses.home start --url https://... --name my-ulysses   # prints the setup link
+    python3 -m ulysses.home                                             # runs the service
 """
 
 from __future__ import annotations
@@ -17,13 +18,22 @@ import os
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from zoneinfo import ZoneInfo
+from pathlib import Path
 
-from . import __version__, db
+from . import __version__, db, setup
 from .agent import Agent, new_secret
 from .gateway import gateway
 
 MAX_BODY = 200_000
+STATIC = Path(__file__).parent / "static"
+PAGES = {"/setup": ("setup.html", "text/html; charset=utf-8"), "/setup.css": ("setup.css", "text/css"),
+         "/setup.js": ("setup.js", "text/javascript")}
+PAGE_HEADERS = {
+    "Content-Security-Policy": ("default-src 'none'; script-src 'self'; connect-src 'self'; "
+                                "style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+                                "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"),
+    "Referrer-Policy": "no-referrer", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+}
 AGENT = None
 BELLS = threading.BoundedSemaphore(2)  # one check running, and one waiting to catch anything newer
 
@@ -48,7 +58,35 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/health":
             return self._reply(200, {"ok": True, "version": __version__})
+        if self.path in PAGES:
+            name, ctype = PAGES[self.path]
+            body = (STATIC / name).read_bytes()
+            self.send_response(200)
+            for header, value in {**PAGE_HEADERS, "Content-Type": ctype, "Content-Length": str(len(body))}.items():
+                self.send_header(header, value)
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if self.path == "/api/setup" and self._may_setup():
+            return self._reply(200, setup.state(AGENT))
         self._reply(404, {"error": "This Ulysses is private."})
+
+    def _may_setup(self) -> bool:
+        return same(self.headers.get("X-Setup-Key"), setup.key_for(AGENT))
+
+    def _setup_step(self, step: str, raw: bytes) -> None:
+        try:
+            body = json.loads(raw or b"{}")
+            if not isinstance(body, dict):
+                raise ValueError
+            self._reply(200, {"result": setup.connect(AGENT, step, body), "state": setup.state(AGENT)})
+        except ValueError:
+            self._reply(400, {"error": "That request wasn't valid."})
+        except setup.SetupError as e:
+            self._reply(422, {"error": str(e)})
+        except Exception as e:
+            print(f"setup {step[:12]} failed: {type(e).__name__}", flush=True)
+            self._reply(500, {"error": "Something went wrong. Please try again."})
 
     def do_POST(self):
         try:
@@ -76,7 +114,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._reply(500, {"error": "try again"})
             return self._reply(200, {"ok": True})
 
-        if self.path.startswith("/bell/") and same(self.path[len("/bell/"):], AGENT.get("bell_secret")):
+        if self.path.startswith("/api/setup/") and self._may_setup():
+            return self._setup_step(self.path[len("/api/setup/"):], body)
+
+        kind, _, secret = self.path.lstrip("/").partition("/")  # email rings /bell, a timer rings /tick
+        if kind in ("bell", "tick") and same(secret, AGENT.get("bell_secret")):
+            if kind == "bell":
+                AGENT.set("bell_rang", AGENT.now())
             if not BELLS.acquire(blocking=False):
                 return self._reply(202, {"ok": True})  # a check that hasn't started yet will pick it up
             try:
@@ -92,33 +136,16 @@ def same(given: str | None, expected: str | None) -> bool:
     return bool(given and expected) and hmac.compare_digest(given.encode(), expected.encode())
 
 
-def setup(args) -> None:
-    ZoneInfo(args.timezone)  # fail now if it isn't a real time zone
+def start(args) -> None:
+    """Get a new Ulysses ready, or refresh an existing one, and print its setup link."""
     if not args.url.startswith("https://"):
         raise SystemExit("--url must start with https://")
+    AGENT.set("url", args.url.rstrip("/"))
+    AGENT.set("sprite_name", args.name)
     for key in ("telegram_secret", "bell_secret"):
         if AGENT.get(key) is None:
             AGENT.set(key, new_secret())
-    AGENT.set("timezone", args.timezone)
-    AGENT.set("inbox", args.inbox)
-    AGENT.set("watch_bank", args.bank)
-    AGENT.set("watch_calendar", args.calendar)
-    if args.owner_stdin:
-        AGENT.set("owner", int(sys.stdin.read().strip()))
-    AGENT.baseline()
-    gateway.request("custom_api", "setWebhook", "POST", name="telegram", json_body={
-        "url": args.url.rstrip("/") + "/telegram", "secret_token": AGENT.get("telegram_secret"),
-        "allowed_updates": ["message", "callback_query"], "drop_pending_updates": True, "max_connections": 1,
-    })
-    print("Telegram can now wake Ulysses.")
-    print(f"Email: {args.inbox or 'not connected'} | Bank: {'on, read-only' if args.bank else 'not connected'} | "
-          f"Calendar: {'on, read-only' if args.calendar else 'not connected'}")
-    if AGENT.get("owner") is None:
-        if AGENT.get("pairing_code") is None:
-            AGENT.set("pairing_code", new_secret()[:16])
-        print(f"To make it yours, send your bot: /start {AGENT.get('pairing_code')}")
-    else:
-        print("Its owner is already set.")
+    print(setup.new_link(AGENT))
 
 
 def main() -> None:
@@ -126,14 +153,10 @@ def main() -> None:
     AGENT = Agent(gateway, db.connect())
     if len(sys.argv) > 1:
         parser = argparse.ArgumentParser(prog="ulysses.home")
-        command = parser.add_subparsers(dest="command", required=True).add_parser("setup")
+        command = parser.add_subparsers(dest="command", required=True).add_parser("start")
         command.add_argument("--url", required=True)
-        command.add_argument("--inbox")
-        command.add_argument("--bank", action="store_true")
-        command.add_argument("--calendar", action="store_true", help="a Custom API connector named calendar")
-        command.add_argument("--timezone", default="UTC")
-        command.add_argument("--owner-stdin", action="store_true", help="read the owner's chat ID from stdin")
-        return setup(parser.parse_args())
+        command.add_argument("--name", required=True, help="this Sprite's name")
+        return start(parser.parse_args())
     port = int(os.environ.get("PORT", "8080"))
     threading.Thread(target=AGENT.watch, daemon=True).start()  # catch up after a cold start
     print(f"Ulysses {__version__} (private) listening on :{port}", flush=True)

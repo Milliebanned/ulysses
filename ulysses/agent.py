@@ -66,7 +66,7 @@ HELP = (
     "I work for the best version of you.\n\n"
     "Set a rule while your mind is clear:\n/rule I don't drive after dark anymore.\n\n"
     "Then record a voice message for yourself and seal it. After that, I watch and reach you when it matters.\n\n"
-    "/rules: see your rules\n/status: see what I'm watching\n"
+    "/rules: see your rules\n/status: see what I'm watching\n/setup: connect email, your calendar or your bank\n"
     "/retire 1: start the 72-hour wait to end rule 1\n/keep 1: cancel that wait\n\n"
     "You can also just tell me what's happening."
 )
@@ -155,6 +155,13 @@ class Agent:
         lines = [f"{p['id']}. {p['words']}" + (" (ending after a wait)" if p["retire_at"] else "")
                  for p in self.pacts("sealed")]
         return "\n".join(lines) or "You have no sealed rules yet. Start with /rule."
+
+    def _setup_link(self) -> str:
+        from . import setup
+        try:
+            return "Your private setup page. This link works for 24 hours, so don't share it:\n\n" + setup.new_link(self)
+        except setup.SetupError as e:
+            return str(e)
 
     def _status(self) -> str:
         def seen(key):
@@ -282,20 +289,23 @@ class Agent:
                 result[name] = "ok" if not failed else "will retry"
             return result
 
-    def baseline(self) -> None:
+    def baseline(self, *sources: str) -> None:
         """Remember what already exists, so setup doesn't set off alerts about the past."""
         with self.lock:
-            if self.get("inbox"):
+            if "email" in sources:
                 for event in self._emails(read=False):
                     self._remember(event)
-            if self.get("watch_bank"):
+            if "bank" in sources:
                 for event in self._bank():
                     self._remember(event)
 
+    def email_list(self) -> list[dict]:
+        root = f"v0/inboxes/{quote(self.get('inbox'), safe='@')}"
+        return self.gw.request("agentmail", f"{root}/messages?limit=50").json()["messages"]
+
     def _emails(self, read: bool = True):
         root = f"v0/inboxes/{quote(self.get('inbox'), safe='@')}"
-        listed = self.gw.request("agentmail", f"{root}/messages?limit=50").json()["messages"]
-        for m in reversed(listed):  # oldest first
+        for m in reversed(self.email_list()):  # oldest first
             event = {"kind": "email", "source": "agentmail", "id": m["message_id"], "has_time": True,
                      "at": parse_time(m["timestamp"]), "facts": None}
             if "received" not in (m.get("labels") or []) or self._seen(event):
@@ -370,10 +380,10 @@ class Agent:
         if owner is None:
             raise RuntimeError("no owner yet")
         return self.gw.request("custom_api", method, "POST", name="telegram", retries=0,
-                               json_body={"chat_id": owner, **body}).json()
+                               json_body={**body, "chat_id": owner}).json()
 
     def say(self, text: str, **extra):
-        return self.telegram("sendMessage", text=text[:4000], **extra)
+        return self.telegram("sendMessage", text=text[:4000], link_preview_options={"is_disabled": True}, **extra)
 
     def on_telegram(self, update: dict) -> None:
         with self.lock:
@@ -428,6 +438,7 @@ class Agent:
         text = (message.get("text") or "").strip()
         command, _, arg = text.partition(" ")
         commands = {"/rule": lambda: self._draft(arg), "/rules": self._list, "/status": self._status,
+                    "/setup": self._setup_link,
                     "/retire": lambda: self._retire(arg.strip()), "/keep": lambda: self._keep(arg.strip())}
         if command in commands:
             self.say(commands[command]())

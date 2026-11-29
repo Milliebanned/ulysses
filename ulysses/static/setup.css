@@ -1,0 +1,51 @@
+:root { --deep: #06141b; --sea: #0c2833; --line: #2b5868; --foam: #b9dcd8; --bone: #f1e7d0; --lamp: #ffb547; --bad: #ff9c8c; --ok: #84dcaa;
+  --display: "Marcellus", Palatino, serif; --body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--deep); color: var(--bone); font: 400 18px/1.6 var(--body); }
+header, main { width: min(100%, 820px); margin: 0 auto; padding: 0 clamp(16px, 5vw, 40px); }
+header { display: grid; gap: 16px; padding-top: 40px; padding-bottom: 28px; }
+main { padding-bottom: 90px; }
+h1, h2, h3, p, ol, dl, dd { margin: 0; }
+h1, h2, .mark { font-family: var(--display); font-weight: 400; text-wrap: balance; }
+h1 { font-size: clamp(38px, 6vw, 60px); line-height: 1.05; }
+h2 { font-size: 30px; line-height: 1.2; }
+h2 span { margin-left: 8px; color: var(--foam); font: 400 16px/1 var(--body); }
+h3 { margin-top: 16px; font-size: 19px; }
+.mark { font-size: 25px; color: var(--lamp); }
+.quiet { color: var(--foam); font-size: 16px; }
+.problem { color: var(--bad); }
+a { color: var(--lamp); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+code { padding: 2px 6px; border-radius: 3px; background: var(--sea); font-size: .9em; overflow-wrap: anywhere; }
+
+.help { margin-bottom: 36px; padding: 18px 22px; border-radius: 6px; background: var(--sea); }
+.help summary { cursor: pointer; font-weight: 600; }
+.help ol { display: grid; gap: 10px; margin: 16px 0; padding-left: 24px; }
+.help code { background: var(--deep); }
+
+.rope { position: relative; display: grid; gap: 60px; padding: 0 0 0 50px; list-style: none; }
+.rope::before { content: ""; position: absolute; inset: 8px auto 0 11px; width: 8px; border-radius: 4px; background: repeating-linear-gradient(135deg, #d9b67a 0 5px, #8a6536 5px 9px); }
+.rope > li { position: relative; display: grid; gap: 14px; justify-items: start; min-width: 0; }
+.rope > li > *, #email-more > *, #pair > * { max-width: 100%; }
+.rope > li::before { content: ""; position: absolute; left: -50px; top: 6px; width: 30px; height: 26px; border-radius: 45%; background: var(--deep); border: 4px solid #d9b67a; }
+.rope > li.done::before { background: var(--lamp); border-color: var(--lamp); }
+.rope > li.done > h2::after { content: "Connected"; margin-left: 12px; color: var(--ok); font: 600 16px/1 var(--body); }
+#email-more, #pair, #ical-parts { display: grid; gap: 14px; justify-items: start; width: 100%; }
+
+button, .button { display: inline-flex; align-items: center; min-height: 50px; padding: 10px 22px; border: 2px solid var(--lamp); border-radius: 4px; background: var(--lamp); color: #1b1204; font: 600 17px/1.2 var(--body); text-decoration: none; cursor: pointer; }
+button:hover, .button:hover { background: #ffc871; }
+button:disabled { opacity: .55; cursor: wait; }
+button.second, button.copy, .done > button[data-step] { background: transparent; color: var(--lamp); }
+button.copy { flex: none; min-height: 44px; padding: 6px 14px; border-width: 1px; font-size: 15px; }
+input { width: 100%; min-width: 0; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--sea); color: var(--bone); font: 400 17px/1.4 var(--body); }
+input::placeholder { color: #8fb3b5; }
+dl { display: grid; width: 100%; border-top: 1px solid var(--line); }
+dl div { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px; align-items: center; min-height: 62px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+dt { color: var(--foam); }
+dd, .copyline { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; }
+.copyline code, dd code { min-width: 0; }
+.code { font: 400 44px/1.1 var(--display); color: var(--lamp); letter-spacing: .04em; }
+#finish { display: grid; gap: 14px; margin-top: 64px; padding: clamp(22px, 4vw, 36px); border-radius: 6px; background: var(--bone); color: #22190f; }
+#finish .quiet { color: #5c4a33; } #finish code { background: #e2d5b8; } #finish button { background: #22190f; border-color: #22190f; color: var(--bone); }
+@media (max-width: 600px) { dl div { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px 0; } .rope { padding-left: 42px; } .rope > li::before { left: -42px; } }

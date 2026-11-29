@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Set up your Ulysses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Marcellus&display=swap">
+<link rel="stylesheet" href="/setup.css">
+<script src="/setup.js" defer></script>
+</head>
+<body>
+<header>
+  <p class="mark">Ulysses</p>
+  <h1>Set up your own Ulysses</h1>
+  <p>This Ulysses runs on your own Fly account, and nobody else shares it. Connect your phone, then choose what it can watch. When you’re done, you can close this page. Ulysses doesn’t need it open.</p>
+</header>
+<main>
+  <p id="problem" class="problem" role="alert" hidden></p>
+
+  <div id="steps" hidden>
+    <details class="help">
+      <summary>How to add a connection in Fly</summary>
+      <ol>
+        <li>Open <a href="https://fly.io/dashboard" target="_blank" rel="noopener noreferrer">your Fly dashboard</a>. Choose your organization, then <strong>Sprites → Connectors → Add connector</strong>.</li>
+        <li>Choose the connector named in the step, fill it in and save it. Fly keeps the key, and Ulysses never sees it.</li>
+        <li>Open the connector’s access settings and turn off <strong>Allow all sprites</strong>. Set <strong>Name Prefix</strong> to <code class="sprite"></code> and save.</li>
+        <li>Come back here and press the step’s button.</li>
+      </ol>
+      <p>If you have other Sprites whose names start with <code class="sprite"></code>, they’ll be able to use the connector too.</p>
+    </details>
+
+    <ol class="rope">
+      <li id="step-gemini">
+        <h2>Help it understand</h2>
+        <p>Get a key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>, then add the <strong>Google Gemini</strong> connector.</p>
+        <p class="quiet">Gemini reads your rules and what Ulysses watches. On its free tier, Google may use that text to improve its products. For real personal information, use a paid key.</p>
+        <button data-step="gemini">Check Gemini</button>
+      </li>
+
+      <li id="step-telegram">
+        <h2>Connect your phone</h2>
+        <p>In Telegram, open <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather</a>, send <code>/newbot</code> and follow its steps. Then add a <strong>Custom API</strong> connector:</p>
+        <dl>
+          <div><dt>Base API URL</dt><dd><code>https://api.telegram.org</code><button class="copy" type="button">Copy</button></dd></div>
+          <div><dt>Connection name</dt><dd><code>telegram</code><button class="copy" type="button">Copy</button></dd></div>
+          <div><dt>Access token</dt><dd>The token from BotFather</dd></div>
+          <div><dt>Authentication method</dt><dd>URL path</dd></div>
+          <div><dt>URL path template</dt><dd><code>bot{token}</code><button class="copy" type="button">Copy</button></dd></div>
+        </dl>
+        <p class="quiet">If Fly’s test says “unreachable,” save it anyway. Ulysses will check it here.</p>
+        <button data-step="telegram">Check Telegram</button>
+        <div id="pair" hidden>
+          <p><strong>One more tap:</strong> open your bot and press <strong>Start</strong>. After that, Ulysses will only answer you. Don’t share this link.</p>
+          <a id="start" class="button" target="_blank" rel="noopener noreferrer">Open my Ulysses in Telegram</a>
+        </div>
+      </li>
+
+      <li id="step-email">
+        <h2>Email <span>optional</span></h2>
+        <p>Make an account and API key at <a href="https://agentmail.to" target="_blank" rel="noopener noreferrer">AgentMail</a>, then add the <strong>AgentMail</strong> connector. Ulysses will make itself a new inbox. It never needs your email password.</p>
+        <button data-step="email">Make its inbox</button>
+        <div id="email-more" hidden>
+          <h3>Let new email wake Ulysses</h3>
+          <p>In AgentMail, open <strong>Webhooks</strong> and add an endpoint. Paste this private address, and choose only <code>message.received</code>. If AgentMail shows a signing secret, you don’t need it.</p>
+          <p class="copyline"><input id="bell" type="password" readonly aria-label="Private wake-up address"><button class="copy" type="button" data-from="bell">Copy</button></p>
+          <p>Then send a short email to:</p>
+          <p class="copyline"><code id="inbox"></code><button class="copy" type="button">Copy</button></p>
+          <p id="rang" class="quiet" role="status"></p>
+          <button class="second" data-refresh>Check for the signal</button>
+
+          <h3>Send Ulysses your normal email</h3>
+          <p>In Gmail on a computer, open <strong>Settings → See all settings → Forwarding and POP/IMAP</strong>. Add the address above as a forwarding address. Gmail will email it a code:</p>
+          <button class="second" data-step="gmail">Show my Gmail code</button>
+          <p id="code" class="code" role="status" hidden></p>
+          <p class="quiet">Enter the code in Gmail. We suggest using a <strong>filter</strong> to forward only what you want watched, such as orders, invitations and bills. Leave out password resets and security codes. Other email services have similar forwarding settings.</p>
+        </div>
+      </li>
+
+      <li id="step-calendar">
+        <h2>Google Calendar <span>optional, read-only</span></h2>
+        <p>On a computer, open <a href="https://calendar.google.com/calendar/r/settings" target="_blank" rel="noopener noreferrer">Google Calendar settings</a>. Choose your calendar on the left, then <strong>Integrate calendar</strong>. Copy the <strong>Secret address in iCal format</strong> and paste it here:</p>
+        <input id="ical" type="password" autocomplete="off" spellcheck="false" aria-label="Secret address in iCal format" placeholder="Paste it here">
+        <p class="quiet">Your browser splits the address into the pieces Fly needs. <strong>It isn’t sent anywhere or saved.</strong></p>
+        <p id="ical-problem" class="problem" role="alert" hidden></p>
+        <div id="ical-parts" hidden>
+          <p>Add a <strong>Custom API</strong> connector with these values:</p>
+          <dl>
+            <div><dt>Base API URL</dt><dd><input id="ical-base" type="password" readonly aria-label="Base API URL"><button class="copy" type="button" data-from="ical-base">Copy</button></dd></div>
+            <div><dt>Connection name</dt><dd><code>calendar</code><button class="copy" type="button">Copy</button></dd></div>
+            <div><dt>Access token</dt><dd><input id="ical-token" type="password" readonly aria-label="Access token"><button class="copy" type="button" data-from="ical-token">Copy</button></dd></div>
+            <div><dt>Authentication method</dt><dd>URL path</dd></div>
+            <div><dt>URL path template</dt><dd><code>private-{token}</code><button class="copy" type="button">Copy</button></dd></div>
+          </dl>
+        </div>
+        <button data-step="calendar">Check my calendar</button>
+        <p id="events" class="quiet" role="status"></p>
+      </li>
+
+      <li id="step-bank">
+        <h2>Bank <span>optional, read-only</span></h2>
+        <p>Connect your bank at <a href="https://era.app" target="_blank" rel="noopener noreferrer">Era</a> and make a key that only allows <code>banking:read</code>. Then add the <strong>Era</strong> connector. It can’t move money.</p>
+        <button data-step="bank">Check my bank</button>
+      </li>
+    </ol>
+
+    <section id="finish" hidden>
+      <h2>Now set your first rule</h2>
+      <p>In Telegram, send a rule like this one. Record your message, then tap <strong>Seal it</strong>.</p>
+      <p class="copyline"><code>/rule I don’t drive after dark anymore.</code><button class="copy" type="button">Copy</button></p>
+      <p><strong>Then close this page.</strong> To connect something else later, send <code>/setup</code> to your Ulysses.</p>
+      <p class="quiet">There’s no timer yet. Your calendar and bank are only checked when an email wakes Ulysses, or after it restarts. Ulysses isn’t a medical device and can miss things, so silence never means something is safe.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -138,7 +138,7 @@ class AgentTests(unittest.TestCase):
 
     def test_setup_does_not_alert_about_the_past(self):
         self.world.add_email(1, "granola")
-        self.agent.baseline()
+        self.agent.baseline("email")
         self.seal()
         self.agent.watch()
         self.assertEqual(self.voices(), [])
@@ -219,7 +219,7 @@ class AgentTests(unittest.TestCase):
         self.agent.set("inbox", None)
         self.agent.set("watch_bank", True)
         self.world.add_payment(1, "City Power", 120)
-        self.agent.baseline()
+        self.agent.baseline("bank")
         rule = {"kind": "new_payee", "limit": 300, "sentence": "x"}
         self.agent._write("INSERT INTO pacts (rule, words, voice, status) VALUES (?, 'my rule', 'v', 'sealed')",
                           json.dumps(rule))

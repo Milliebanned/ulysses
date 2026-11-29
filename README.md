@@ -35,7 +35,8 @@ You can also tell Ulysses what's happening, and it checks that too.
 | Bank activity (read-only) | Reads a practice account; alerts covered by automated tests, not yet by a real event |
 | Your own calendar (read-only) | Built and covered by automated tests; not yet tested with a real calendar |
 | A timer for checking the calendar and bank | Not built yet. For now, they're checked when email wakes Ulysses, or after it restarts. |
-| A trusted witness, and a private setup page | Not built yet |
+| A one-command install and private setup page | Updating an existing Ulysses, and the Gemini and Telegram checks, were tested for real. A brand-new install, and setting up email or a calendar through the page, haven't been. |
+| A trusted witness | Not built yet |
 
 The public website in this repository is an older demo. It's being replaced to match the agent described here.
 
@@ -53,29 +54,39 @@ The public website in this repository is an older demo. It's being replaced to m
 ## How it uses Fly.io
 
 - **Its own Sprite:** each person's Ulysses has its own computer. It can sleep when idle and keeps its disk.
-- **Wake on request:** Telegram and email signals wake the Sprite through its URL. There's no page to open there.
+- **Wake on request:** Telegram and email signals wake the Sprite through its URL. The setup page only shows your details with a private link that expires.
 - **Checkpoints:** each sealed rule gets a real Sprite checkpoint. If that fails, Ulysses says so.
 - **Service:** Sprites brings the agent back after a crash or cold start, and it checks for anything it missed.
 - **Connectors:** Telegram and calendar (Custom API), AgentMail, Google Gemini and Era.
   The older website demo also uses Deepgram, Pinecone and Apify.
 
-## Run your own
+## Get your own Ulysses
 
-You need a Fly account, the `sprite` command-line tool and a Telegram bot from @BotFather.
+Everyone runs their own copy, on their own Fly account with their own connections. Nobody shares a Ulysses.
+You need a Mac or Linux computer, a Fly account, Fly's
+[`sprite` tool](https://docs.fly.io/sprites/quickstart) and Telegram. If you don't use a terminal,
+someone you trust can do this part. They'll be able to control your Ulysses if they can access your Fly account.
 
-1. Create a Sprite: `sprite create --skip-console my-ulysses`
-2. In Fly's dashboard, add **Google Gemini** and a **Custom API** connector named `telegram`, with base URL
-   `https://api.telegram.org`, URL path authentication and the template `bot{token}`.
-   **AgentMail** and **Era** are optional. Allow only your Sprite to use them.
-3. Deploy the code: `SPRITE_ORG=my-org SPRITE_NAME=my-ulysses MODULE=ulysses.home ./scripts/deploy.sh`
-4. Let Telegram reach it: `sprite config update -s my-ulysses --url-auth public`. Its routes check a secret,
-   except a basic health check.
-5. On the Sprite, in `/home/sprite/ulysses`, run `python3 -m ulysses.home setup --url https://YOUR-SPRITE-URL`.
-   Add any of these: `--inbox you@agentmail.to --bank --calendar --timezone America/New_York`
-6. Send the code it prints to your bot. After that, your Ulysses listens only to you.
+```sh
+git clone https://github.com/Milliebanned/ulysses
+cd ulysses
+./install.sh
+```
 
-Email wake-ups also need an AgentMail webhook to your private `/bell/…` address. A setup page that shows you
-this address isn't built yet.
+This makes your Ulysses and prints a **private link to its setup page**. The page helps you:
+
+1. **Connect Gemini and your phone.** Check each connection, then tap **Start** in Telegram. After that, it only answers you.
+2. **Add email (optional).** Ulysses makes its own inbox, so it never needs your email password. You choose what to forward to it.
+3. **Add Google Calendar (optional, read-only).** Your browser splits the secret address into the pieces Fly needs, without sending it anywhere.
+4. **Add your bank (optional, read-only)** through Era.
+
+You add each connector in Fly's dashboard, because Fly doesn't let an app add them for you. The page shows you what
+to enter. Fly keeps the keys, and Ulysses never sees them.
+
+Then set a rule in Telegram, record your voice, seal it and **close everything**. Send `/setup` to your bot whenever
+you want to connect something else. Run `./install.sh` again to update Ulysses. Your rules and settings are kept.
+
+The services have their own accounts, limits and prices. Fly charges for anything beyond your plan's included usage.
 
 ## Limits
 
@@ -95,7 +106,9 @@ this address isn't built yet.
 
 ```
 ulysses/agent.py     the agent: rules, watching, deciding and reaching its owner
-ulysses/home.py      the private service: Telegram, the email signal and setup
+ulysses/home.py      the private service: Telegram, wake-up signals and the setup page
+ulysses/setup.py     checks and turns on each connection
+install.sh           gives one person their own Ulysses
 ulysses/ics.py       reads a calendar feed
 ulysses/gateway.py   connector calls, which refuse common credential headers
 ulysses/engine.py    rule reading and Gemini checks, shared with the older website demo
