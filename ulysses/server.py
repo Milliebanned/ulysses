@@ -30,8 +30,11 @@ STARTED = time.time()
 CONN = db.connect()
 
 MAX_BODY = 4096
+MAX_AUDIO = 1_000_000
+AUDIO_TYPES = {"audio/webm", "audio/mp4", "audio/ogg"}
 # Daily limits that protect the free tiers: (per session, per address, everyone).
-LIMITS = {"rule": (15, 40, 300), "run": (25, 60, 500), "argue": (20, 50, 400)}
+LIMITS = {"rule": (15, 40, 300), "run": (25, 60, 500), "argue": (20, 50, 400),
+          "speak": (15, 30, 150)}
 RUN_SLOTS = threading.BoundedSemaphore(6)
 
 SALT = db.get_meta(CONN, "salt")
@@ -108,9 +111,11 @@ class Handler(BaseHTTPRequestHandler):
             raise BadRequest("send a JSON object")
         return data
 
-    def _allow(self, action: str, session: str) -> bool:
+    def _allow(self, action: str, session: str | None) -> bool:
         per_session, per_address, everyone = LIMITS[action]
-        limits = {f"{action}:s:{session}": per_session, f"{action}:all": everyone}
+        limits = {f"{action}:all": everyone}
+        if session:  # first-time visitors have no session, so they must not share one limit
+            limits[f"{action}:s:{session}"] = per_session
         address = self.headers.get("Fly-Client-IP")
         if address:  # only a salted hash of the address is kept, for one day
             digest = hashlib.sha256((SALT + address).encode()).hexdigest()[:16]
@@ -139,7 +144,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(503, {"error": "The connector gateway can't be reached."})
             return self._json(200, {"connectors": connectors})
         if route == "/api/sirens":
-            return self._json(200, {"sirens": engine.SIRENS})
+            return self._json(200, {"sirens": engine.SIRENS, "examples": engine.EXAMPLES})
         if route == "/api/sample-voice":
             try:
                 return self._bytes(200, engine.sample_voice(gateway), "audio/mpeg", "public, max-age=86400")
@@ -157,6 +162,8 @@ class Handler(BaseHTTPRequestHandler):
         return self._json(404, {"error": "not found"})
 
     def do_POST(self):
+        if self.path == "/api/transcribe":
+            return self._transcribe()
         routes = {"/api/seal": self._seal, "/api/run": self._run, "/api/argue": self._argue}
         handler = routes.get(self.path)
         if handler is None:
@@ -168,14 +175,14 @@ class Handler(BaseHTTPRequestHandler):
             self._json(400, {"error": str(e)})
 
     def _seal(self, body: dict):
-        """Each seal starts a new session. A rule that's already sealed never changes."""
+        """Each seal starts a new session. Anything already sealed never changes."""
         sentence = body.get("sentence")
         if not isinstance(sentence, str):
-            raise BadRequest("write a rule first")
-        if not self._allow("rule", self._session() or "new"):
+            raise BadRequest("write a note first")
+        if not self._allow("rule", self._session()):
             return
         try:
-            rule = engine.parse_rule(gateway, sentence)
+            rule = engine.parse_promise(gateway, sentence)
         except engine.RuleError as e:
             return self._json(422, {"error": str(e)})
         session = secrets.token_hex(16)
@@ -187,7 +194,7 @@ class Handler(BaseHTTPRequestHandler):
         session = self._session()
         rule = db.get_rule(CONN, session) if session else None
         if rule is None:
-            self._json(409, {"error": "Seal a rule first."})
+            self._json(409, {"error": "Seal a note first."})
             return None, None
         return session, rule
 
@@ -195,6 +202,9 @@ class Handler(BaseHTTPRequestHandler):
         session, rule = self._sealed()
         if rule is None:
             return
+        moment = body.get("moment")
+        if rule["kind"] == "note" and (not isinstance(moment, str) or not 3 <= len(moment.strip()) <= 400):
+            raise BadRequest("Describe the moment in 3 to 400 characters.")
         if not RUN_SLOTS.acquire(blocking=False):
             return self._json(503, {"error": "Several people are testing Ulysses. Try again in a few seconds."})
         try:
@@ -206,13 +216,36 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("X-Accel-Buffering", "no")
             self.end_headers()
             self.close_connection = True
-            for item in engine.run_siren(gateway, CONN, rule):
+            steps = (engine.run_moment(gateway, rule, moment.strip()) if rule["kind"] == "note"
+                     else engine.run_siren(gateway, CONN, rule))
+            for item in steps:
                 self.wfile.write(json.dumps(item).encode() + b"\n")
                 self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError):
             pass  # the visitor left
         finally:
             RUN_SLOTS.release()
+
+    def _transcribe(self):
+        """Turn a short recording into text. The audio isn't saved here. These
+        content types make browsers block other sites from posting audio."""
+        ctype = self.headers.get_content_type()
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            size = 0
+        if ctype not in AUDIO_TYPES or not 0 < size <= MAX_AUDIO:
+            self.close_connection = True
+            return self._json(400, {"error": "Please record up to 15 seconds of audio."})
+        audio = self.rfile.read(size)
+        if not self._allow("speak", self._session()):
+            return
+        try:
+            text = engine.transcribe(gateway, audio, ctype)
+        except Exception as e:
+            print(f"transcribe failed: {type(e).__name__}", flush=True)
+            return self._json(503, {"error": "Speech isn't available right now. Please type instead."})
+        self._json(200, {"text": text[:240]})
 
     def _argue(self, body: dict):
         text = body.get("text")
@@ -230,7 +263,7 @@ class Handler(BaseHTTPRequestHandler):
         # Read the rule from disk again instead of assuming it's the same.
         current = db.get_rule(CONN, session)
         if current is None:  # it expired while Gemini was answering
-            return self._json(409, {"error": "Your rule has expired. Seal a new one."})
+            return self._json(409, {"error": "Your notes have expired. Seal them again."})
         after = engine.fingerprint(current)
         self._json(200, {"tactics": tactics, "before": before, "after": after, "held": before == after})
 

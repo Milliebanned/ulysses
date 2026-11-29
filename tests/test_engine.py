@@ -64,6 +64,50 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(used, engine.MAX_SEARCHES_PER_DAY)
 
 
+class FakeGemini:
+    """Answers the note questions with fixed scores."""
+
+    def __init__(self, *scores):
+        self.scores = scores
+
+    def request(self, provider, path, *a, **k):
+        assert (provider, path) == ("gemini", "v1beta/decisions")
+        answers = {f"n{i}": {"noul": s} for i, s in enumerate(self.scores)}
+        return type("R", (), {"json": lambda self: {"answers": answers}})()
+
+
+class NoteTests(unittest.TestCase):
+    def test_any_note_can_be_sealed_without_ai(self):
+        for example in engine.EXAMPLES:
+            promise = engine.parse_promise(DownGateway(), "\n".join(example["notes"]))
+            self.assertEqual(promise["notes"], example["notes"])
+
+    def test_a_note_with_a_number_stays_a_note_if_it_is_not_a_number_rule(self):
+        promise = engine.parse_promise(DownGateway(), "I take my blue pill at 8 every morning.")
+        self.assertEqual(promise, {"kind": "note", "notes": ["I take my blue pill at 8 every morning."]})
+
+    def test_rejects_empty_and_too_many_notes(self):
+        for text in ("", " \n ", "ok", "\n".join(["a note"] * (engine.MAX_NOTES + 1)), "x" * 241):
+            with self.assertRaises(engine.RuleError):
+                engine.parse_promise(DownGateway(), text)
+
+    def test_reminder_is_always_the_persons_exact_words(self):
+        promise = {"kind": "note", "notes": ["one", "two", "three"]}
+        verdict = list(engine.run_moment(FakeGemini(0.2, 0.95, 0.8), promise, "now"))[-1]
+        self.assertIs(verdict["fires"], True)
+        self.assertEqual(verdict["words"], "two")
+
+    def test_stays_quiet_below_the_threshold(self):
+        promise = {"kind": "note", "notes": ["one"]}
+        verdict = list(engine.run_moment(FakeGemini(engine.REMIND_AT - 0.01), promise, "now"))[-1]
+        self.assertIs(verdict["fires"], False)
+        self.assertIsNone(verdict["words"])
+
+    def test_says_it_cannot_tell_when_gemini_is_down(self):
+        verdict = list(engine.run_moment(DownGateway(), {"kind": "note", "notes": ["one"]}, "now"))[-1]
+        self.assertIsNone(verdict["fires"])
+
+
 class StorageTests(unittest.TestCase):
     def setUp(self):
         self.conn = db.connect(Path(tempfile.mkdtemp()) / "t.db")

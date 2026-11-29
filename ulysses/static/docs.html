@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ulysses docs: why it’s useful and how it works</title>
+<title>Ulysses docs: what it’s for and how it works</title>
 <meta name="description" content="What Ulysses is for, why it’s an agent, how it uses Fly.io Sprites and connectors, and how it was built.">
 <meta name="theme-color" content="#06141b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,7 @@
 <body>
 <header class="top">
   <a class="mark" href="/">Ulysses</a><span>Docs</span>
-  <a class="try" href="/#try">Face a Siren</a>
+  <a class="try" href="/#try">Try it</a>
 </header>
 
 <div class="layout">
@@ -26,8 +26,9 @@
   <a href="#uses">What you can use it for</a>
   <a href="#different">Why this approach</a>
   <a href="#agent">Why an agent</a>
+  <a href="#yours">How it would fit your life</a>
   <p>How it works</p>
-  <a href="#journey">One rule, start to finish</a>
+  <a href="#journey">One note, start to finish</a>
   <a href="#fly">How we use Fly.io</a>
   <a href="#connectors">Connectors</a>
   <a href="#built">How we built it</a>
@@ -39,115 +40,138 @@
 
 <main>
 <section id="what">
-  <h1>A promise you make to yourself, kept when it’s hard</h1>
-  <p class="lede">Ulysses is a personal agent that takes its orders from you at your clearest. You seal a rule and record a message. When something would break that rule, the message you recorded plays back to you.</p>
-  <p>The name comes from Homer. Ulysses wanted to hear the Sirens, whose song lured sailors to their deaths. He didn’t trust himself to resist, so he had his crew tie him to the mast <em>before</em> the singing began.</p>
-  <p>Today’s version is a working demo. You start each test, the events are examples, and the phone is on the page. Everything below is marked <b class="live">Live</b> if you can try it now, or <b class="next">Next</b> if it isn’t built yet.</p>
-  <p><a class="btn" href="/#try">Try it in about a minute</a></p>
+  <h1>Your clearest self, there when you forget</h1>
+  <p class="lede">Ulysses is a personal agent for remembering what matters to you. You write it down while your mind is clear. When a moment calls for it, your own words come back to you, along with a message in your own voice.</p>
+  <blockquote class="pull">I don’t eat granola. It makes me ill.</blockquote>
+  <p>Months later, you’ve forgotten. There’s granola in the kitchen, and you tell Ulysses you’re about to have some. Your phone rings, <strong>and it’s you</strong>.</p>
+  <p>The name comes from Homer. Ulysses knew the Sirens’ song would change his mind, so he had his crew tie him to the mast <em>before</em> it began. Forgetting, habit, anger and pressure can all pull us away from what we decided. Ulysses helps you hold on to it.</p>
+  <p>Today’s version is a working demo. You describe the moment, and the phone is on the page. Features are marked <b class="live">Live</b> if you can try them now, or <b class="next">Next</b> if they aren’t built yet.</p>
+  <p><a class="btn" href="/#try">Leave yourself a note</a></p>
 </section>
 
 <section id="useful">
   <h2>Why it’s useful</h2>
-  <p class="lede">A few very large losses do most of the damage. That’s where one well-timed pause matters most.</p>
+  <p class="lede">A reminder app asks <em>when</em> to remind you. But often you can’t know when, only <em>what</em> will matter.</p>
+  <p>You can’t set an alarm for “the next time someone offers me granola,” or “when I can’t find my keys.” Ulysses matches <strong>what’s happening</strong> to what you wrote, even when the words are different. In our test, a note about keys in a blue bowl came back for “I can’t find my house keys anywhere.”</p>
   <figure class="stat">
-    <div class="pair"><span class="bar small" aria-hidden="true"></span><p><strong>6%</strong> of older adults’ fraud loss reports in 2025 were for more than $100,000.</p></div>
-    <div class="pair"><span class="bar big" aria-hidden="true"></span><p><strong>70%</strong> of the money they reported losing came from those same reports.</p></div>
-    <figcaption>People 60 and over, United States. FTC report to Congress, October 2026 <a href="#s1">[1]</a></figcaption>
+    <div class="big-number"><strong>57 million</strong><p>people were living with dementia in 2021, with nearly 10 million new cases each year. Forgetting things or recent events can be an early sign.</p></div>
+    <figcaption>World Health Organization <a href="#s1">[1]</a></figcaption>
   </figure>
-  <p>Older adults reported losing about <strong>$3 billion</strong> to fraud in 2025, up from about $600 million in 2020. The most money was lost through <strong>bank transfers and payments</strong>. Many frauds are never reported, so the FTC puts the true cost between $13.3 billion and $119.5 billion, and says that estimate is very uncertain. <a href="#s1">[1]</a></p>
-  <p>Our first Siren is that moment: a large payment to someone you’ve never paid, with a message telling you to hurry and keep it secret. A scam works by changing how you think <em>in the moment</em>. Ulysses uses a decision you made <em>before</em> it.</p>
+  <p>For someone in the early stages, the things they know about themselves can begin to slip: what makes them ill, who is coming on Sunday, where the keys are. Family and carers often become that memory. Ulysses lets the person <strong>leave some of it for themselves, in their own words and voice,</strong> while they still can.</p>
+  <p><strong>It isn’t only for people with dementia.</strong> Anyone can lose track of what they decided when they’re tired, stressed, grieving, angry or busy. The idea stays the same, whatever the reason.</p>
   <aside class="note">
-    <h3>Can binding yourself in advance help?</h3>
+    <h3>Can a choice made in advance help later?</h3>
     <p>In one area, yes. In an experiment called <em>Tying Odysseus to the Mast</em> (Odysseus is Ulysses’s Greek name), a bank in the Philippines offered 710 customers a savings account that limited their own access to their money. <strong>28% chose it.</strong> After a year, average balances had grown by <strong>81 percentage points</strong> more among everyone offered the account than in the control group. <a href="#s2">[2]</a></p>
-    <p>That study was about saving, not scams, so it doesn’t prove Ulysses works. It does show that some people will choose limits for themselves, and that offering those limits can change what happens.</p>
+    <p>That study was about saving, not memory, so it doesn’t prove Ulysses works. It does show that some people want to make choices for their future selves, and that this can change what happens.</p>
   </aside>
 </section>
 
 <section id="uses">
   <h2>What you can use it for</h2>
-  <p class="lede">These are five moments when the person you are right now may not be the one you’d want in charge. You can try all five, using example events. <b class="live">Live</b></p>
+  <p class="lede">You can write a note about anything. Here are some that could matter most. <b class="live">Live</b></p>
 
   <article class="use lead">
-    <h3>A stranger needs money tonight</h3>
-    <blockquote>Never send more than $300 to someone I’ve never paid before.</blockquote>
-    <p><strong>Who it helps:</strong> anyone a scammer might pressure, including a parent who wants protection without giving someone else control of their money.</p>
-    <p><strong>How it helps:</strong> Ulysses checks whether you’ve paid this person before and compares the message with known scams. It also shows saved web results about similar messages. If the payment breaks your rule, your own voice asks you to stop. The scammer wants secrecy and speed, and your rule gives you a pause.</p>
+    <h3>Remembering who you are and how you live</h3>
+    <ul class="notes">
+      <li>I don’t eat granola. It makes me ill.</li>
+      <li>Sarah picks me up every Sunday at 10. I don’t need a taxi.</li>
+      <li>My house keys live in the blue bowl by the door.</li>
+      <li>I don’t drive after dark anymore.</li>
+    </ul>
+    <p><strong>Who it helps:</strong> people in the early stages of memory loss, and anyone recovering from an illness or injury that affects their memory. It could also help families who answer the same questions many times a day.</p>
+    <p><strong>Why it matters:</strong> the answer comes from <em>them</em>. It’s a reminder in their own words, not someone else telling them what to do. They can speak their notes instead of typing.</p>
   </article>
 
   <div class="uses">
     <article class="use">
-      <h3>The bills you’ve stopped opening</h3>
+      <h3>Staying with a change</h3>
+      <blockquote>I don’t drink anymore. I like who I am without it.</blockquote>
+      <p>The hard moment can come at a party, long after you made the choice. Your own reason comes back with it. It doesn’t replace treatment or support.</p>
+    </article>
+    <article class="use">
+      <h3>Anger and relationships</h3>
+      <blockquote>I don’t send angry messages at night. I wait until morning.</blockquote>
+      <p>Before you send it, you hear from the version of you who has to wake up tomorrow.</p>
+    </article>
+    <article class="use">
+      <h3>Protecting your time</h3>
+      <blockquote>I’m not taking on new projects until my book is finished.</blockquote>
+      <p>It’s easy to say yes in the moment. Ulysses reminds you what that yes could cost.</p>
+    </article>
+    <article class="use">
+      <h3>Money and bills</h3>
       <blockquote>If I miss two bills in a row, stop me and tell me.</blockquote>
-      <p>Illness, stress, depression or memory problems can all make bills slip. You decide in advance how many is too many. Letting a person you choose know is <b class="next">Next</b>.</p>
-    </article>
-    <article class="use">
-      <h3>One more bet</h3>
-      <blockquote>No more than two betting deposits a week.</blockquote>
-      <p>You set the limit on a calm day, not while trying to win back a loss. It’s a personal limit, not a replacement for support with gambling.</p>
-    </article>
-    <article class="use">
-      <h3>The 2 a.m. cart</h3>
-      <blockquote>Nothing over $200 after midnight.</blockquote>
-      <p>A countdown timer rushes you. Your rule reminds you that you can decide in the morning.</p>
-    </article>
-    <article class="use">
-      <h3>A big decision while grieving</h3>
-      <blockquote>No decision over $5,000 while I’m grieving.</blockquote>
-      <p>After a loss, a sale or a transfer can feel urgent. The rule gives you time to talk to someone you trust. Ulysses can’t tell when grief ends, so for now this rule is just a dollar limit. An end date is <b class="next">Next</b>.</p>
+      <p>Connecting a bank would be optional. You can try rules for missed bills, late-night spending, paying someone new, betting and big decisions on example events.</p>
     </article>
   </div>
-
-  <aside class="note">
-    <h3>Why make a rule early</h3>
-    <p>One study followed 81,364 Medicare beneficiaries who lived alone. Six years before diagnosis, people later found to have dementia were already missing slightly more payments: <strong>7.7% compared with 7.3%</strong>. <a href="#s3">[3]</a></p>
-    <p>That gap is far too small to say anything about one person. <strong>Ulysses doesn’t detect or diagnose dementia.</strong> The lesson is simpler: the best time to choose your own safeguards is while the choice is clearly yours.</p>
-  </aside>
 </section>
 
 <section id="different">
   <h2>Why this approach</h2>
-  <p class="lede">Other safeguards can help too. Ulysses adds <em>your own decision, made in advance</em>.</p>
+  <p class="lede">Other tools can help too. Ulysses adds <em>your own words, when they fit the moment</em>.</p>
   <div class="scroll"><table>
-    <thead><tr><th>Safeguard</th><th>Who it answers to</th><th>What Ulysses does differently</th></tr></thead>
+    <thead><tr><th>Tool</th><th>What it needs</th><th>What Ulysses does differently</th></tr></thead>
     <tbody>
-      <tr><td>A bank’s fraud checks</td><td>The bank’s rules</td><td>Follows your rule, even for a payment the bank sees as normal</td></tr>
-      <tr><td>A simple spending alert</td><td>A setting you may be able to change in the moment</td><td>Seals your rule and adds evidence about what’s happening</td></tr>
-      <tr><td>Family watching the account</td><td>Another person</td><td>Keeps the decision yours. Demo visitors don’t share a bank login with anyone.</td></tr>
-      <tr><td>A chatbot</td><td>Whoever is typing now</td><td>Can’t be argued out of a sealed rule. Plain code decides.</td></tr>
+      <tr><td>Alarms and calendars</td><td>A time set in advance</td><td>Responds to what’s happening. Alarms are still better for anything tied to a time, such as medicine.</td></tr>
+      <tr><td>Notes apps</td><td>You, remembering to look</td><td>Finds the note that fits when you describe the moment</td></tr>
+      <tr><td>A family member</td><td>Someone always being available</td><td>Can offer your own words at any time. It doesn’t replace care or company.</td></tr>
+      <tr><td>A general chatbot</td><td>Trust in what it writes</td><td>Gives you your exact words and adds no advice</td></tr>
     </tbody>
   </table></div>
-  <p>This works alongside those safeguards and doesn’t replace them. Ulysses can’t block a payment.</p>
 </section>
 
 <section id="agent">
   <h2>Why an agent</h2>
-  <p class="lede">A rule you have to remember to check will fail when you need it most.</p>
+  <p class="lede">If you’ve forgotten something, you may not know to look for it. Something else has to notice.</p>
   <ul class="plain">
-    <li><strong>It understands your words.</strong> Gemini turns a sentence like “Don’t let me buy anything over $150 late at night” into a limit that code can enforce. <b class="live">Live</b></li>
-    <li><strong>It gathers evidence.</strong> For the scam rule, it uses bank history, scam patterns, saved web results and Gemini’s opinion. <b class="live">Live</b></li>
-    <li><strong>It reaches out to you.</strong> The on-page phone plays your recording. <b class="live">Live</b> Sending the message to your real phone is <b class="next">Next</b>.</li>
-    <li><strong>It works when you aren’t thinking about it.</strong> Waking up by itself for real emails and bank activity is <b class="next">Next</b>.</li>
+    <li><strong>It understands the moment.</strong> You don’t need the same words you used in your note. <b class="live">Live</b></li>
+    <li><strong>It chooses what matters.</strong> It compares the moment with up to five notes and brings back the best match, or none. <b class="live">Live</b></li>
+    <li><strong>It reaches out to you.</strong> The on-page phone rings with your recording. <b class="live">Live</b> Reaching your real phone is <b class="next">Next</b>.</li>
+    <li><strong>It notices by itself.</strong> Responding to messages, email, calendars and, if you choose, bank activity is <b class="next">Next</b>.</li>
   </ul>
-  <p><strong>The AI never makes the final decision.</strong> This is the exact check for a payment to someone new:</p>
-<pre><code>if kind == "new_payee":
-    if event["amount"] &lt;= limit:
-        return False
-    return None if payee_known is None else not payee_known</code></pre>
-  <p>The last line matters. If Ulysses can’t read your bank history, the answer is <code>None</code>, meaning “not enough to decide.” It <strong>never</strong> treats missing information as safe.</p>
+  <h3>What the AI can and can’t do</h3>
+  <p>Gemini estimates whether a moment calls for each note. Then this code decides whether to bring one back:</p>
+<pre><code>best = max(range(len(scores)), key=scores.__getitem__)
+return best if scores[best] &gt;= REMIND_AT else None   # REMIND_AT = 0.7</code></pre>
+  <p><strong>The AI never writes the reminder.</strong> You get your exact words back. The AI can still make the wrong match, so a missed note <strong>never means something is safe</strong>. If Gemini is down, Ulysses says it can’t tell. For money rules, plain code makes the whole decision.</p>
+</section>
+
+<section id="yours">
+  <h2>How it would fit your life</h2>
+  <p class="lede">You’d never give your email or bank login to this website. It’s a shared demo, so it uses example events and a practice bank account.</p>
+  <p>The plan is for each person to have <strong>their own private copy on their own Fly Sprite</strong>: <b class="next">Next</b></p>
+  <ol class="rope">
+    <li><strong>You get your own Ulysses.</strong> It wouldn’t share a Sprite or connectors with anyone else’s. If you aren’t technical, someone you trust could help set it up. That person would control the account, so choose them carefully.</li>
+    <li><strong>You choose what to connect.</strong> You could simply tell Ulysses what’s happening. Email, a calendar and a bank would all be optional.</li>
+    <li><strong>You connect through Fly.</strong> You’d sign in or add a key in Fly’s dashboard, and Fly would store it outside the Sprite. Ulysses could use the connection without seeing the key.</li>
+    <li><strong>You leave your notes.</strong> You’d speak them, record your messages, and choose whether someone you trust should ever be told.</li>
+    <li><strong>Ulysses waits.</strong> The Sprite sleeps until something wakes it, then your words reach your phone.</li>
+  </ol>
+  <div class="scroll"><table>
+    <thead><tr><th>How Ulysses could learn about a moment</th><th>Example</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>You type or say it</td><td>“I’m going to have some granola.”</td><td><b class="live">Live</b></td></tr>
+      <tr><td>A message on your phone</td><td>You ask, “Where are my keys?”</td><td><b class="next">Next</b></td></tr>
+      <tr><td>Email</td><td>A second late notice arrives</td><td><b class="next">Next</b></td></tr>
+      <tr><td>Calendar</td><td>A dinner starts in an hour</td><td><b class="next">Next</b></td></tr>
+      <tr><td>Bank (optional, read-only)</td><td>A late-night purchase appears</td><td><b class="next">Next</b></td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>It can’t see your kitchen.</strong> If nobody tells Ulysses about the granola and no connected service shows it, Ulysses won’t know.</p>
 </section>
 
 <section id="journey">
-  <h2>One rule, start to finish</h2>
-  <p class="lede">This is what happens in the scam example on the live site.</p>
+  <h2>One note, start to finish</h2>
+  <p class="lede">This is what happens in the live demo.</p>
   <ol class="rope">
-    <li><strong>You make a rule.</strong> Gemini reads custom rules. Ready-made ones don’t need AI. Code rejects any rule Ulysses can’t enforce.</li>
-    <li><strong>You seal it.</strong> The rule is saved on the Sprite’s disk with a SHA-256 fingerprint, and the app has no way to edit it. You can start a new test with a different rule, but that doesn’t change the sealed one.</li>
+    <li><strong>You write or speak your notes,</strong> up to five. Deepgram turns speech into text so you can check it.</li>
+    <li><strong>You seal them.</strong> They’re saved on the Sprite’s disk with a SHA-256 fingerprint, and the app has no way to edit them. Starting over creates a new set. It doesn’t change the old one.</li>
     <li><strong>You record a message.</strong> It stays in your browser tab and is never uploaded. If you skip this, you’ll hear a sample voice, and the page says so.</li>
-    <li><strong>The Siren sings.</strong> The example is a $4,000 wire to “J. Morales” at 11:48 p.m., with a message that begins “Grandpa it’s me.”</li>
-    <li><strong>Ulysses checks.</strong> Era, Pinecone and Gemini respond live, and Apify’s latest saved search is shown with its date. If a check fails, the page says so.</li>
-    <li><strong>Code decides.</strong> $4,000 is over $300 and the payee is new, so the rule is broken. With a $5,000 limit, Ulysses stays quiet.</li>
-    <li><strong>The phone rings, and it’s you.</strong> In our tests on November 28, this took <strong>2.9 seconds</strong> for the scam example and 1.3 to 1.5 seconds for the other four. The web results were already saved.</li>
-    <li><strong>You argue back.</strong> Gemini names the pressure tactics. Ulysses then reads the rule from disk again and shows its fingerprint before and after.</li>
+    <li><strong>You describe a moment.</strong> Try one that should bring a note back, then one that shouldn’t.</li>
+    <li><strong>Gemini compares it with every note.</strong> You can see each score.</li>
+    <li><strong>Code decides.</strong> At 70% or more, the best match comes back. Otherwise, Ulysses stays quiet.</li>
+    <li><strong>The phone rings, and it’s you.</strong> You hear your message and see your exact words.</li>
+    <li><strong>You try to talk it round.</strong> Gemini names the pressure tactics. Ulysses then reads your notes from disk again and shows their fingerprint before and after.</li>
   </ol>
 </section>
 
@@ -158,28 +182,28 @@
   <div class="flow" role="img" aria-label="Your browser talks to Ulysses on its Sprite. The Sprite calls the connector gateway without a key. The gateway adds the key and calls the outside service.">
     <div><strong>You</strong><span>Your recording stays here</span></div>
     <i aria-hidden="true"></i>
-    <div class="hot"><strong>Ulysses on a Sprite</strong><span>Your rule, the decision, no API keys</span></div>
+    <div class="hot"><strong>Ulysses on a Sprite</strong><span>Your notes, the decision, no API keys</span></div>
     <i aria-hidden="true"></i>
     <div><strong>Fly connector gateway</strong><span>Checks the Sprite, then adds the key</span></div>
     <i aria-hidden="true"></i>
-    <div><strong>Outside services</strong><span>Era, Gemini and others</span></div>
+    <div><strong>Outside services</strong><span>Gemini, Deepgram and others</span></div>
   </div>
 
   <div class="scroll"><table>
     <thead><tr><th>Fly feature</th><th>What it does for Ulysses</th><th>Status</th></tr></thead>
     <tbody>
       <tr><td>Wakes on request</td><td>A visit to the public URL wakes the Sprite. When idle, it can sleep, and Fly doesn’t charge for compute while it does. Storage still costs a little.</td><td><b class="live">Live</b></td></tr>
-      <tr><td>Persistent disk</td><td>Rules, daily limits, the sample voice and the latest web search are kept through sleep and code updates. Visitors’ rules expire after a day.</td><td><b class="live">Live</b></td></tr>
+      <tr><td>Persistent disk</td><td>Notes, daily limits and the sample voice are kept through sleep and code updates. In this demo, visitors’ notes expire after a day. A private copy would keep them.</td><td><b class="live">Live</b></td></tr>
       <tr><td>Service</td><td>Sprites restarts Ulysses after a crash or a cold start and sends web visits to port 8080.</td><td><b class="live">Live</b></td></tr>
       <tr><td>Connectors</td><td>Ulysses calls services without holding their keys.</td><td><b class="live">Live</b></td></tr>
       <tr><td>Connector access rules</td><td>Each connector only accepts Sprites whose names start with <code>ulysses</code>.</td><td><b class="live">Live</b></td></tr>
-      <tr><td>Checkpoints</td><td>Save a snapshot of the disk when a rule is sealed. Today’s seal is <em>not</em> a checkpoint.</td><td><b class="next">Next</b></td></tr>
-      <tr><td>Tasks API</td><td>Keep the Sprite awake while it handles a real alert.</td><td><b class="next">Next</b></td></tr>
+      <tr><td>Checkpoints</td><td>Save a snapshot of the disk when notes are sealed. Today’s seal is <em>not</em> a checkpoint.</td><td><b class="next">Next</b></td></tr>
+      <tr><td>Tasks API</td><td>Keep the Sprite awake while it handles a real moment.</td><td><b class="next">Next</b></td></tr>
     </tbody>
   </table></div>
 
   <h3>Why not an ordinary server?</h3>
-  <p>A personal agent spends most of its time waiting. It also needs to remember its rules and reach private services without holding their keys. An ordinary server could do this, but we’d have to set up sleep and wake, storage and key handling ourselves. Sprites provide all three.</p>
+  <p>A personal agent spends most of its time waiting. It may also need to keep notes for years, and reach private services without holding their keys. An ordinary server could do this, but we’d have to set up sleep and wake, storage and key handling ourselves. Sprites provide all three.</p>
   <p>This command keeps Ulysses running as a service:</p>
 <pre><code>sprite-env services create ulysses --cmd python3 \
   --args "-m,ulysses.server" --dir /home/sprite/ulysses \
@@ -188,23 +212,23 @@
 
 <section id="connectors">
   <h2>Connectors</h2>
-  <p class="lede">Eight are connected and tested from the Sprite. The public demo uses five.</p>
+  <p class="lede">Eight are connected and tested from the Sprite. The public demo uses five: two for notes and speech, and three more for money rules.</p>
   <div class="scroll"><table>
     <thead><tr><th>Connector</th><th>What it does</th><th>Status</th></tr></thead>
     <tbody>
-      <tr><td>Era</td><td>Reads a practice bank account to see whether a payee is new. Fly’s connector is read-only.</td><td><b class="live">Live</b></td></tr>
-      <tr><td>Google Gemini</td><td>Turns custom sentences into rules, and estimates pressure and regret</td><td><b class="live">Live</b></td></tr>
-      <tr><td>Pinecone</td><td>Finds the closest of four known scam patterns</td><td><b class="live">Live</b></td></tr>
-      <tr><td>Apify</td><td>Searches the web for similar messages. Refreshed about once a day when the site is in use.</td><td><b class="live">Live</b></td></tr>
-      <tr><td>Deepgram</td><td>Made the sample voice. Speaking a rule aloud is <b class="next">Next</b>.</td><td><b class="live">Live</b></td></tr>
+      <tr><td>Google Gemini</td><td>Compares each moment with your notes. It also reads custom money rules and names pressure tactics.</td><td><b class="live">Live</b></td></tr>
+      <tr><td>Deepgram</td><td>Turns speech into text, and made the sample voice</td><td><b class="live">Live</b></td></tr>
+      <tr><td>Era</td><td>For money rules: reads a practice bank account. Fly’s connector is read-only.</td><td><b class="live">Live</b></td></tr>
+      <tr><td>Pinecone</td><td>For one money rule: finds the closest of four known scam patterns. Searching a large collection of notes is <b class="next">Next</b>.</td><td><b class="live">Live</b></td></tr>
+      <tr><td>Apify</td><td>For one money rule: searches the web for similar messages. Refreshed about once a day when the site is in use.</td><td><b class="live">Live</b></td></tr>
       <tr><td>AgentMail</td><td>Its inbox received a test email. Responding to real messages isn’t built yet.</td><td><b class="next">Next</b></td></tr>
       <tr><td>Telegram</td><td>Delivered a test voice note to our phone. It uses Fly’s Custom API connector. Real alerts aren’t built yet.</td><td><b class="next">Next</b></td></tr>
-      <tr><td>Box</td><td>Stored a test file. Keeping rules and recordings there isn’t built yet.</td><td><b class="next">Next</b></td></tr>
+      <tr><td>Box</td><td>Stored a test file. Keeping notes and recordings there isn’t built yet.</td><td><b class="next">Next</b></td></tr>
     </tbody>
   </table></div>
   <p>Ulysses asks the gateway which connectors it can use, so their addresses aren’t written into the code:</p>
 <pre><code>GET https://api.sprites.dev/v1/gateway/list
-GET {gateway_base_url}/banking/transactions?limit=200</code></pre>
+POST {gateway_base_url}/v1beta/decisions</code></pre>
   <p>There’s no <code>Authorization</code> header. The gateway recognizes the Sprite, checks its access and adds the real key. Our code also refuses to send common credential headers, such as <code>Authorization</code> or <code>X-Api-Key</code>.</p>
 </section>
 
@@ -214,20 +238,22 @@ GET {gateway_base_url}/banking/transactions?limit=200</code></pre>
   <ol class="plain">
     <li><strong>Tested the connectors.</strong> We tried all eight from inside the Sprite, because the gateway doesn’t accept calls from a laptop.</li>
     <li><strong>Built the base.</strong> A gateway helper, a SQLite database and a small web server, using only Python’s standard library.</li>
-    <li><strong>Built the rules engine.</strong> Code makes the decision, and the connectors add evidence.</li>
+    <li><strong>Built the engine.</strong> It began with money rules. We then rebuilt it around notes about anything, because forgetting affects every part of life.</li>
     <li><strong>Built the experience.</strong> Plain HTML, CSS and JavaScript, tested at desktop and phone sizes.</li>
-    <li><strong>Tested what happens when things fail.</strong> <strong>18 automated tests</strong> run on every deploy. One simulates every connector being down, and another looks for common kinds of API keys in the project.</li>
+    <li><strong>Tested what happens when things fail.</strong> <strong>24 automated tests</strong> run on every deploy. One simulates every connector being down, and another looks for common kinds of API keys in the project.</li>
   </ol>
 
   <h3>What went wrong, and what we changed</h3>
   <div class="scroll"><table>
     <thead><tr><th>Problem</th><th>What we did</th></tr></thead>
     <tbody>
-      <tr><td>Some Gemini models were busy, retired or timed out</td><td>Added a backup model. Ready-made rules don’t use AI, and Gemini never makes the decision.</td></tr>
+      <tr><td>Some Gemini models were busy, retired or timed out</td><td>Added a backup model. Sealing a note doesn’t need AI unless it’s a single note with a number or dollar sign.</td></tr>
       <tr><td>The first Apify search took about 60 seconds</td><td>Moved searches to the background. The page shows when the saved results were found.</td></tr>
       <tr><td>Era’s free plan showed only about 20 days of history (18 of our 56 practice transactions)</td><td>The page says how many transactions were checked and only says “recent history.” Building a longer history on the Sprite is <b class="next">Next</b>.</td></tr>
       <tr><td>A public demo could use up our free credits</td><td>Added daily limits, stored on disk so a restart doesn’t reset them.</td></tr>
-      <tr><td>Visitors’ rules were stored with no end date</td><td>Rules now stop working after a day. They’re deleted the next time anyone seals a rule.</td></tr>
+      <tr><td>Our first version only understood money</td><td>It now accepts notes about anything. Bank checks are only used for money rules.</td></tr>
+      <tr><td>All first-time visitors shared one daily limit</td><td>They no longer share that limit. There are still overall limits.</td></tr>
+      <tr><td>Visitors’ notes were stored with no end date</td><td>Notes now stop working after a day. They’re deleted the next time anyone seals a rule.</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -235,13 +261,14 @@ GET {gateway_base_url}/banking/transactions?limit=200</code></pre>
 <section id="limits">
   <h2>Safety and limits</h2>
   <ul class="plain">
-    <li><strong>It can’t move money or block your bank.</strong> Fly says its Era connector doesn’t support transfers or payments. We haven’t tried sending one.</li>
-    <li><strong>It may not know before you pay.</strong> Bank records usually appear after a payment. They could help you question that payment or stop another one. A suspicious email could allow an earlier warning, but reading real email is <b class="next">Next</b>.</li>
-    <li><strong>You can ignore it.</strong> Ulysses creates a pause, but you still make the choice. It can’t promise to prevent fraud.</li>
-    <li><strong>“Sealed” has limits.</strong> Visitors can’t edit a sealed rule, but whoever runs the Sprite controls its disk. Witnesses and checkpoints would make changes harder to hide, but they’re <b class="next">Next</b>.</li>
-    <li><strong>Payee matching is simple.</strong> It looks for the payee’s name in recent bank records, so a different spelling could make a known payee look new. A similar name could also make a new payee look known.</li>
-    <li><strong>Custom text goes to Google.</strong> Gemini reads custom rules and arguments. On its free tier, Google may use that text to improve its products, so please don’t type private details. Ready-made rules aren’t sent to be read, but every test sends Gemini its example event.</li>
-    <li><strong>The demo stores very little.</strong> Recordings stay in your browser tab. If Fly sends us your network address, we store only a scrambled (salted and hashed) version to enforce daily limits. It’s cleared the first time someone uses the demo on a later day. Visitor tests never message anyone.</li>
+    <li><strong>It isn’t a medical device.</strong> Ulysses doesn’t detect or treat any condition, check for allergies, or manage medicine. Don’t rely on it for anything where a missed reminder could hurt you.</li>
+    <li><strong>Silence doesn’t mean safe.</strong> Ulysses can miss a match or choose the wrong note. It also can’t tell whether a note is true or out of date.</li>
+    <li><strong>The person comes first.</strong> People can change their minds, including people with dementia. Ulysses reminds but never blocks. It should only be set up with the person’s agreement, and their wishes today still matter. A clear way to update or retire a note is <b class="next">Next</b>.</li>
+    <li><strong>Your own voice may not always help.</strong> Hearing yourself could be comforting, or it could be confusing or upsetting. We haven’t tested Ulysses with people who have memory loss. That should happen with them and their carers before anyone relies on it.</li>
+    <li><strong>“Sealed” has limits.</strong> Visitors can’t edit sealed notes, but whoever runs the Sprite controls its disk. Witnesses and checkpoints would make changes harder to hide, but they’re <b class="next">Next</b>.</li>
+    <li><strong>It can’t move money or block your bank.</strong> Fly says its Era connector doesn’t support transfers or payments. Bank records usually appear after a payment, so they may come too late to stop it.</li>
+    <li><strong>Some words leave the Sprite.</strong> When you test a moment, Gemini reads it and your notes. It also reads your arguments, and may read a single note with a number when you seal it. On its free tier, Google may use that text to improve its products. If you speak, Deepgram receives the audio, but Ulysses doesn’t save it. Please don’t enter private details in this demo.</li>
+    <li><strong>The demo stores very little.</strong> Your voice message stays in your browser tab. Notes stop working after a day and are deleted the next time anyone seals something. If Fly sends us your network address, we store only a scrambled (salted and hashed) version to enforce daily limits. It’s cleared the first time someone uses the demo on a later day. Visitor tests never message anyone.</li>
   </ul>
 </section>
 
@@ -250,11 +277,11 @@ GET {gateway_base_url}/banking/transactions?limit=200</code></pre>
   <div class="columns">
     <div>
       <h3><b class="live">Live</b></h3>
-      <ul><li>Typed and ready-made rules</li><li>Five Sirens with example events</li><li>Checks through five connectors</li><li>Your own voice on the on-page phone</li><li>Arguing with a sealed rule</li><li>Private visitor sessions and daily limits</li></ul>
+      <ul><li>Notes about anything, typed or spoken</li><li>Matching any moment you describe</li><li>Your own voice on the on-page phone</li><li>Five optional money rules, using example events</li><li>Trying to talk it round</li><li>Private visitor sessions and daily limits</li></ul>
     </div>
     <div>
       <h3><b class="next">Next</b></h3>
-      <ul><li>Approval from a witness you choose</li><li>A Sprite checkpoint for each seal</li><li>A waiting period before rules can change</li><li>Watching real email and bank activity</li><li>Voice notes sent to your real phone</li><li>Speaking a rule aloud</li></ul>
+      <ul><li>Your own private copy</li><li>Messages to and from your real phone</li><li>Noticing moments in email, calendars and bank activity</li><li>Someone you trust, told only if you choose</li><li>A Sprite checkpoint for each seal</li><li>A careful way to update or retire notes</li></ul>
     </div>
   </div>
 </section>
@@ -262,9 +289,8 @@ GET {gateway_base_url}/banking/transactions?limit=200</code></pre>
 <section id="sources">
   <h2>Sources</h2>
   <ol class="sources">
-    <li id="s1">Federal Trade Commission, <a href="https://www.ftc.gov/reports/protecting-older-consumers-2025-2026-report-federal-trade-commission">Protecting Older Consumers 2025–2026</a>, October 2026. These are reports from the public, not a survey of everyone.</li>
+    <li id="s1">World Health Organization, <a href="https://www.who.int/news-room/fact-sheets/detail/dementia">Dementia fact sheet</a>.</li>
     <li id="s2">Ashraf, Karlan and Yin, <a href="https://econpapers.repec.org/RePEc:egc:wpaper:917">Tying Odysseus to the Mast: Evidence from a Commitment Savings Product in the Philippines</a>, <cite>Quarterly Journal of Economics</cite>, 2006. The link goes to the working paper. Of the 710 customers offered the account, 202 opened one.</li>
-    <li id="s3">Nicholas and others, <a href="https://pubmed.ncbi.nlm.nih.gov/33252621/">Financial Presentation of Alzheimer Disease and Related Dementias</a>, <cite>JAMA Internal Medicine</cite>. We checked the published abstract.</li>
     <li>Fly.io docs: <a href="https://docs.fly.io/sprites/concepts/lifecycle">Sprite lifecycle</a>, <a href="https://docs.fly.io/sprites/concepts/services">services</a>, <a href="https://docs.fly.io/sprites/concepts/connectors">connectors</a> and <a href="https://docs.fly.io/sprites/concepts/checkpoints">checkpoints</a>. Era’s limits are in the <a href="https://fly.io/sprites/ecosystem/">connector catalog</a>.</li>
   </ol>
   <p class="updated">Updated November 28, 2026. Built for <a href="https://fly.io/hacksgiving/">Fly.io Hacksgiving 2026</a>.</p>
