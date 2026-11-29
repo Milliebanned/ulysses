@@ -108,6 +108,15 @@ class SetupTests(unittest.TestCase):
         self.services.feed = "BEGIN:VCALENDAR\r\nEND:VCALENDAR"
         self.assertEqual(self.connect("calendar"), {"upcoming": 0})
 
+    def test_the_installers_inbox_is_used_only_if_it_can_be_read(self):
+        with self.assertRaises(LookupError):
+            setup.use_inbox(self.agent, "mine@agentmail.to")
+        self.assertEqual(setup.done(self.agent), [])
+        self.services.on = {"agentmail"}
+        setup.use_inbox(self.agent, "mine@agentmail.to")
+        setup.use_inbox(self.agent, "other@agentmail.to")  # never replaces one that's in use
+        self.assertEqual((self.agent.get("inbox"), setup.done(self.agent)), ("mine@agentmail.to", ["email"]))
+
     def test_rejects_a_bad_time_zone(self):
         for name in (None, "Nowhere/Land", "../../etc/passwd"):
             with self.assertRaises(setup.SetupError):

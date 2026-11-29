@@ -122,3 +122,9 @@ footer { display: grid; gap: 8px; padding: 34px var(--pad) 50px; background: var
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::after { animation: none !important; } }
 @media print { .top, .btn, .copy, .tick, .progress { display: none !important; } figure { position: static; print-color-adjust: exact; -webkit-print-color-adjust: exact; } .step { break-inside: avoid; } }
+
+.before { padding-top: clamp(40px, 5vw, 70px) !important; }
+.done .cols > div { gap: 16px; } .done h3 { color: var(--lamp); } .done code { background: #17495a; color: #f1e7d0; }
+.done .cols dl { grid-template-columns: 1fr 1fr; align-content: start; }
+.map li { min-height: 50px; } .map b { line-height: 50px; } .map a { gap: 0; }
+@media (max-width: 600px) { .done .cols dl { grid-template-columns: minmax(0, 1fr); } }

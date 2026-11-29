@@ -82,6 +82,18 @@ def multipart(fields: dict[str, str], files: dict[str, tuple[str, bytes, str]]) 
     return bytes(out), f"multipart/form-data; boundary={boundary}"
 
 
+def find(connections: list[dict], provider: str, name: str | None = None) -> dict | None:
+    """The gateway only lists connectors this Sprite may use. Prefer the installer's
+    "<name>-..." connector, then one that was added by hand with the plain name."""
+    matches = [c for c in connections if c.get("provider") == provider]
+    if name is None:
+        return matches[0] if matches else None
+    def label(c):
+        return (c.get("display_name") or "").lower()
+    return (next((c for c in matches if label(c).startswith(name.lower() + "-")), None)
+            or next((c for c in matches if label(c) == name.lower()), None))
+
+
 class Gateway:
     def __init__(self, root: str = GATEWAY_ROOT, opener=urllib.request.urlopen, list_ttl: float = 60.0):
         self.root = root.rstrip("/")
@@ -100,13 +112,11 @@ class Gateway:
 
     def base_url(self, provider: str, name: str | None = None) -> str:
         """Gateway base URL for a provider. `name` picks a Custom API connector
-        by its display name (e.g. "telegram")."""
-        for conn in self.connections():
-            if conn.get("provider") != provider:
-                continue
-            if name is not None and (conn.get("display_name") or "").lower() != name.lower():
-                continue
-            return conn["gateway_base_url"].rstrip("/")
+        by its name. Custom API names are shared across a Fly organization, so the
+        installer adds this Ulysses's name to them (e.g. "telegram-my-ulysses")."""
+        found = find(self.connections(), provider, name)
+        if found:
+            return found["gateway_base_url"].rstrip("/")
         label = f"{provider}:{name}" if name else provider
         raise LookupError(f"no connector {label!r} is available to this Sprite")
 

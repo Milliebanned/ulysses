@@ -393,6 +393,10 @@ class Agent:
             self.set("owner", chat_id)
             self.set("pairing_code", None)
             self.say("I'm yours now, and I'll only talk to you.\n\n" + HELP)
+            if self.get("inbox"):
+                self.say(f"My email address is {self.get('inbox')}\n\nForward emails there that you want me to watch, "
+                         "such as orders and invitations. Don't send password resets or security codes. "
+                         "For help with forwarding, send /setup.")
 
     def _from_owner(self, uid: int, message: dict, button: dict | None) -> None:
         if button:

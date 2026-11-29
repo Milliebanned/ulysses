@@ -131,18 +131,14 @@ hits += [p for p in notes if scores[f"n{p['id']}"] &gt;= engine.REMIND_AT]</code
   <p class="lede">Each person has their own Ulysses on their own Fly Sprite, with their own connections. <strong>Nobody shares one.</strong></p>
   <p><a class="btn" href="/start">Open the step-by-step guide</a></p>
   <ol class="rope">
-    <li><strong>Run one command.</strong> It creates your Ulysses in your own Fly account. You run it on a Mac or Linux computer, but Ulysses doesn’t live there. Someone you trust could help, but anyone who can get into your Fly account can control your Ulysses. <b class="part">Tested</b></li>
-    <li><strong>Open your private setup page.</strong> The link expires after 24 hours. The page shows what to enter in Fly, checks each connection and lets you pair Telegram with one tap. <b class="part">Tested</b></li>
-    <li><strong>Choose what it can watch.</strong> Each of these is optional. <b class="part">Tested</b>
-      <ul class="plain">
-        <li><strong>Email:</strong> Ulysses makes its own inbox, and you choose what to forward to it. It never needs your email password.</li>
-        <li><strong>Google Calendar:</strong> it reads your own calendar, so events don’t need an invitation email. Your browser splits the secret address into the pieces Fly needs, without sending it anywhere.</li>
-        <li><strong>Bank:</strong> it connects through Era, read-only.</li>
-      </ul>
-    </li>
-    <li><strong>Set your rules in Telegram, then close everything.</strong> <b class="live">Proven</b></li>
+    <li><strong>Get two codes.</strong> Make a Telegram bot and copy its token, then copy a Gemini key.</li>
+    <li><strong>Run one command.</strong> You sign in to Fly and paste the two codes. The installer creates your Sprite and adds your Telegram, Gemini and email connections. With your permission, it also makes an inbox that can only receive email, and sets up a wake-up signal for only that inbox. You don’t fill in any connection forms, or need an AgentMail sign-up or your email password. <b class="part">Tested</b></li>
+    <li><strong>Tap Start</strong> in Telegram. After that, your Ulysses only answers you. <b class="part">Tested</b></li>
+    <li><strong>Set your rules, then close everything.</strong> <b class="live">Proven</b></li>
   </ol>
-  <p>Fly doesn’t let an app add connectors for you, so you add each one yourself. We’ve run the installer on an existing Ulysses, but <strong>not as a brand-new install yet</strong>. We haven’t tried making an inbox, Gmail forwarding or a real calendar through the setup page yet either.</p>
+  <p>The installer sends your Telegram token and Gemini key straight to Fly’s connectors. It doesn’t save them on your computer or put them on the Sprite. Each connection it adds is limited by label to <strong>your</strong> Ulysses.</p>
+  <p>To forward your normal email, or connect a calendar or bank, send <code>/setup</code> to your Ulysses. You still set those up by hand, using a private page that explains what to do.</p>
+  <p>We’ve tested this installer with stand-ins for Fly and AgentMail, including wrong keys and service failures. <strong>We haven’t finished a real new install with it yet.</strong></p>
 </section>
 
 <section id="fly">
@@ -206,11 +202,12 @@ POST {gateway_base_url}/v1beta/decisions</code></pre>
       <tr><td>Fly’s AgentMail connector wouldn’t open emails by their ID</td><td>We read each email through its thread.</td></tr>
       <tr><td>The public demo could have reached private connections</td><td>We limited private email, Telegram, bank and Box connections to the private Sprite. From the public Sprite, Fly refused all four with a 403 error. The demo’s email key couldn’t find the private inbox.</td></tr>
       <tr><td>Wake-up signals could be faked</td><td>They need a secret. The email signal only means “go and check,” so Ulysses ignores what it says.</td></tr>
+      <tr><td>Setup was far too hard</td><td>Our first guide had 11 steps and lots of forms to fill in. Fly and AgentMail let the installer do most of that, so now there are 5 steps and no connection forms.</td></tr>
       <tr><td>Calendar invitations weren’t enough</td><td>Events you add for yourself usually aren’t emailed. Ulysses can now read your own calendar’s private feed.</td></tr>
       <tr><td>A scammer could imitate Gmail’s confirmation code</td><td>A test caught this. We now check the sender’s actual address, not the name they chose, and skip email AgentMail couldn’t verify.</td></tr>
     </tbody>
   </table></div>
-  <p><strong>54 automated tests</strong> run each time we deploy. They cover services going down, repeated and fake signals, strangers messaging the bot, and the 72-hour wait. One test also looks for common kinds of API keys in the code.</p>
+  <p><strong>56 automated tests</strong> run each time we deploy. They cover services going down, repeated and fake signals, strangers messaging the bot, and the 72-hour wait. One test also looks for common kinds of API keys in the code.</p>
 </section>
 
 <section id="proof">
@@ -232,6 +229,7 @@ POST {gateway_base_url}/v1beta/decisions</code></pre>
   <h2>Safety and limits</h2>
   <ul class="plain">
     <li><strong>Silence never means something is safe.</strong> Ulysses can miss things or choose the wrong rule. It isn’t a medical device, so don’t rely on it where a missed warning could hurt someone.</li>
+    <li><strong>If Fly can’t wake the Sprite, Ulysses can’t warn you.</strong> This happened to the builder’s Ulysses on November 29, 2026, after the real email test. Its Sprite stopped waking, while Fly’s status page showed no problem. Ulysses is designed to check for anything it missed when it starts again, but by then it may be too late.</li>
     <li><strong>It only sees what’s connected, or what you tell it.</strong> It can’t see your kitchen. Email has to reach its inbox. Bank records often appear after a payment, and may show the shop but not what you bought.</li>
     <li><strong>The person comes first.</strong> Ulysses reminds you but never blocks you. People can change their minds, including people with dementia, and their wishes today still matter. Set it up only with the person’s agreement.</li>
     <li><strong>We haven’t tested it with people who have memory loss.</strong> Hearing your own voice could be comforting, confusing or upsetting. They and their carers should help test it before anyone relies on it.</li>

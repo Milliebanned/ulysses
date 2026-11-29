@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Get your own Ulysses: step-by-step guide</title>
-<meta name="description" content="Set up your own Ulysses, one step at a time. You don't need to know how to code.">
+<meta name="description" content="Set up your own Ulysses in five steps. You don't need to know how to code.">
 <meta name="theme-color" content="#06141b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,229 +21,152 @@
 <section class="intro">
   <div>
     <h1>Get your own Ulysses</h1>
-    <p class="lede">You don’t need to know how to code. Follow one step at a time, and tick each one when it’s done. This browser will try to remember where you stopped.</p>
-    <p>When you finish, Ulysses will live on <strong>your own private computer in Fly’s cloud</strong>. Nobody else shares it.</p>
-    <a class="btn" href="#before">Start here</a>
+    <p class="lede">You get two codes, run one command and tap Start. <strong>The installer connects everything for you.</strong></p>
+    <p>You don’t need to know how to code. When you finish, Ulysses will live on <strong>your own private computer in Fly’s cloud</strong>. Nobody else shares it.</p>
+    <a class="btn" href="#steps">Start here</a>
   </div>
-  <ol class="map" aria-label="The four parts of this guide">
-    <li><a href="#part-1"><b>Install it</b><span>Make your Ulysses</span></a></li>
-    <li><a href="#part-2"><b>Connect it</b><span>Gemini and your phone</span></a></li>
-    <li><a href="#part-3"><b>Set a rule</b><span>Use your own words and voice</span></a></li>
-    <li><a href="#part-4"><b>Let it watch</b><span>Then close everything</span></a></li>
+  <ol class="map" aria-label="The five steps">
+    <li><a href="#bot"><b>Make your Telegram bot</b></a></li>
+    <li><a href="#gemini"><b>Get a Gemini key</b></a></li>
+    <li><a href="#install"><b>Run one command</b></a></li>
+    <li><a href="#start"><b>Tap Start</b></a></li>
+    <li><a href="#rule"><b>Set your first rule</b></a></li>
   </ol>
 </section>
 
 <main>
   <section class="before" id="before">
-    <h2>Before you start</h2>
     <div class="cols">
       <div>
         <h3>What you need</h3>
-        <ul>
-          <li>A <strong>Mac or Linux computer</strong>, only for setup</li>
-          <li>A <strong>phone with Telegram</strong></li>
-          <li>Accounts with <strong>Fly.io</strong> and <strong>Google</strong></li>
-          <li>An <strong>AgentMail</strong> account, so email can wake Ulysses</li>
-        </ul>
-        <p>You can get help, but choose someone you trust. <strong>Anyone who can get into your Fly account can control your Ulysses.</strong></p>
+        <p>A Mac or Linux computer, only for setup. You’ll also need Telegram on your phone, a Google account, and a Fly account, which you can make in step 3. You can get help, but <strong>anyone who can get into your Fly account can control your Ulysses</strong>.</p>
       </div>
       <div>
         <h3>What it costs</h3>
-        <p>The Ulysses code is free. On November 29, 2026, Fly offered $1 of starter credit without a card. After you add a card, its Free plan includes $5 of usage a month. <strong>If you use more than that, Fly moves you to pay-as-you-go and can charge your card.</strong></p>
-        <p>The other services have their own limits and prices. Check <a href="https://fly.io/pricing" target="_blank" rel="noopener">Fly’s current prices</a> before you start.</p>
+        <p>The Ulysses code is free. On November 29, 2026, Fly offered $1 of starter credit without a card. After you add a card, its Free plan includes $5 of usage a month. <strong>If you go over that, Fly can charge your card.</strong> Google and AgentMail have their own limits and prices. <a href="https://fly.io/pricing" target="_blank" rel="noopener">Check Fly’s prices</a></p>
       </div>
     </div>
-    <p class="warn big"><strong>This is an early version.</strong> We’ve tested the installer by updating an existing Ulysses, but haven’t finished a brand-new install yet. Some parts of setup haven’t been tried with real accounts either. <a href="/docs#proof">See what we’ve tested</a>. Ulysses isn’t a medical device and can miss things, so <strong>silence never means something is safe</strong>.</p>
+    <p class="warn big"><strong>This is an early version.</strong> We’ve tested this installer with stand-ins for Fly and AgentMail, but haven’t finished a real new install with it yet. <a href="/docs#proof">See what we’ve tested</a>. Ulysses isn’t a medical device and can miss things, so <strong>silence never means something is safe</strong>.</p>
   </section>
 
   <p class="progress" id="progress" role="status" hidden></p>
 
-  <section class="part" id="part-1"><h2>Part 1: Install it</h2><ol class="steps" start="1">
-    <li class="step" data-n="1" id="fly">
-      <div class="text">
-        <h3>Make a Fly.io account</h3>
-        <p>Ulysses lives on a small computer in Fly’s cloud, called a <strong>Sprite</strong>. Each person has their own.</p>
-        <p><a href="https://fly.io/app/sign-up" target="_blank" rel="noopener">Sign up for Fly.io</a>, then come back here.</p>
-        <label class="tick"><input type="checkbox" data-step="fly"> I’ve done this</label>
-      </div>
-      <figure><div class="homes"><div><b>Your computer</b><span>You use it to set up Ulysses. Then you can turn it off.</span></div><i></i><div class="lit"><b>Your Sprite</b><span>Ulysses lives here. It sleeps, wakes and watches.</span></div><i></i><div><b>Your phone</b><span>You set rules here, and your voice comes here.</span></div></div><figcaption>Where everything lives</figcaption></figure>
-    </li>
-    <li class="step" data-n="2" id="terminal">
-      <div class="text">
-        <h3>Open Terminal</h3>
-        <p>Terminal is an app where you type or paste commands. It’s already on your Mac.</p>
-        <ol><li>Hold <kbd>⌘ Command</kbd> and press <kbd>Space</kbd>. A search box will open.</li><li>Type <strong>Terminal</strong>.</li><li>Press <kbd>Return</kbd>. A window will open with some text in it.</li></ol>
-        <p class="aside">On Linux, open your usual terminal app. This guide doesn’t cover Windows yet.</p>
-        <label class="tick"><input type="checkbox" data-step="terminal"> I’ve done this</label>
-      </div>
-      <figure><div class="spot"><span>Terminal</span><div><i>&gt;_</i> Terminal</div></div><div class="keys" aria-hidden="true"><kbd>⌘</kbd><kbd>Space</kbd></div><figcaption>Search for Terminal, then press Return</figcaption></figure>
-    </li>
-    <li class="step" data-n="3" id="install">
-      <div class="text">
-        <h3>Paste one command</h3>
-        <p>Click <strong>Copy</strong>. In Terminal, press <kbd>⌘ Command</kbd> + <kbd>V</kbd> (on Linux, usually <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd>), then press <kbd>Return</kbd>.</p>
-        <div class="cmd"><code id="cmd-install">cd ~ &amp;&amp; curl -fsSL https://github.com/Milliebanned/ulysses/archive/refs/heads/main.tar.gz | tar xz &amp;&amp; cd ulysses-main &amp;&amp; ./install.sh</code><button type="button" class="copy" data-copy="cmd-install">Copy</button></div>
-        <ol><li>If it asks to install Fly’s tool, type <kbd>y</kbd> and press <kbd>Return</kbd>.</li><li>If a browser window opens, sign in to Fly and approve it. Then go back to Terminal.</li><li>Wait for <strong>“Your Ulysses is ready.”</strong> Don’t close Terminal before then. Some messages may say <em>failed</em>. That’s normal if you see <strong>OK</strong> after them, because Ulysses is testing how it handles problems.</li></ol>
-        <details><summary>What does this command do?</summary><p>It downloads the Ulysses code into a folder called <code>ulysses-main</code> in your home folder. It creates a Sprite called <code>my-ulysses</code> in your Fly account, then installs Ulysses there. You can <a href="https://github.com/Milliebanned/ulysses" target="_blank" rel="noopener">read the code first</a>.</p></details>
-        <label class="tick"><input type="checkbox" data-step="install"> I’ve done this</label>
-      </div>
-      <figure><div class="term"><p class="title">Terminal</p><pre>Making your Ulysses, my-ulysses.
-→ copying code to sprite my-ulysses
-→ running tests on the sprite
-<b>OK</b>
-→ (re)starting service
-
-Your Ulysses is ready. Open this
-private link to set it up. It works
-for 24 hours:
-
-<mark>https://my-ulysses-….sprites.app/setup#…</mark>
-
-Don't share this link.</pre></div><figcaption>This is the end of what you’ll see. Your link will be different.</figcaption></figure>
-    </li>
-    <li class="step" data-n="4" id="link">
-      <div class="text">
-        <h3>Open your private link</h3>
-        <p>Copy the whole link from Terminal, including everything after the <strong>#</strong>. Paste it into your browser. This opens <strong>your private setup page</strong>.</p>
-        <p>Keep that page open and follow this guide beside it. The setup page checks whether each connection works.</p>
-        <p class="warn">Anyone with this link can use your setup page for up to 24 hours. <strong>Don’t share it or include it in a screenshot.</strong></p>
-        <label class="tick"><input type="checkbox" data-step="link"> I’ve done this</label>
-      </div>
-      <figure><div class="window browser"><p class="title">Set up your own Ulysses</p><ul><li>Help it understand</li><li>Connect your phone</li><li>Email</li><li>Google Calendar</li><li>Bank</li></ul></div><figcaption>Your setup page checks each connection</figcaption></figure>
-    </li>
-  </ol></section>
-  <section class="part" id="part-2"><h2>Part 2: Connect it</h2><ol class="steps" start="5">
-    <li class="step" data-n="5" id="gemini">
-      <div class="text">
-        <h3>Help it understand: Google Gemini</h3>
-        <p>Gemini reads your rules and what happens, then estimates whether they clash.</p>
-        <ol>
-          <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>, sign in and click <strong>Create API key</strong>. Copy the key. It works like a password, so <strong>never share it</strong>.</li>
-          <li>Open <a href="https://fly.io/dashboard" target="_blank" rel="noopener">your Fly dashboard</a> and choose your organization. Go to <strong>Sprites → Connectors → Add connector</strong>, then choose <strong>Google Gemini</strong>.</li>
-          <li>Paste the key and click <strong>Save</strong>.</li>
-          <li>Click the connector you just added and open its access settings. Turn <strong>off</strong> “Allow all sprites.” Set <strong>Name Prefix</strong> to <code>my-ulysses</code>, then click <strong>Save</strong>.</li>
-          <li>On your setup page, click <strong>Check Gemini</strong>. It should say <strong>Connected</strong>.</li>
-        </ol>
-        <p class="warn"><strong>On Gemini’s free tier, Google may use your text to improve its products.</strong> For real personal information, use a paid key.</p>
-        <label class="tick"><input type="checkbox" data-step="gemini"> I’ve done this</label>
-      </div>
-      <figure><div class="window"><p class="title">Fly · Access settings</p><dl><div><dt>Allow all sprites</dt><dd><span class="switch">Off</span></dd></div><div><dt>Name Prefix</dt><dd><mark>my-ulysses</mark></dd></div></dl><p class="press">Save</p></div><figcaption>Use these access settings for <strong>every</strong> connection. They limit it to Sprites whose names start with my-ulysses.</figcaption></figure>
-    </li>
-    <li class="step" data-n="6" id="bot">
+  <section class="part" id="steps"><h2>Five steps</h2><ol class="steps">
+    <li class="step" data-n="1" id="bot">
       <div class="text">
         <h3>Make your Telegram bot</h3>
-        <p>You’ll use this bot to talk to Ulysses. First, install <a href="https://telegram.org" target="_blank" rel="noopener">Telegram</a> on your phone.</p>
+        <p>You’ll use this bot to talk to your Ulysses.</p>
         <ol>
-          <li>In Telegram, open <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a>, Telegram’s official bot for making bots. Tap <strong>Start</strong>.</li>
-          <li>Send <code>/newbot</code>.</li>
-          <li>Send a name, such as <strong>Ulysses</strong>.</li>
-          <li>Send a username that ends in <strong>bot</strong>. If it’s taken, try adding some numbers.</li>
-          <li>Copy the long <strong>token</strong> it sends you. Anyone with it can control your bot, so <strong>never share it</strong>.</li>
+          <li>In <a href="https://telegram.org" target="_blank" rel="noopener">Telegram</a>, open <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a> and tap <strong>Start</strong>.</li>
+          <li>Send <code>/newbot</code>. Send it a name, then a username that ends in <strong>bot</strong>.</li>
+          <li>Keep the <strong>token</strong> it gives you ready for step 3. It works like a password, so don’t share it.</li>
         </ol>
         <label class="tick"><input type="checkbox" data-step="bot"> I’ve done this</label>
       </div>
       <figure><div class="chat"><p class="title">Telegram</p><p class="me">/newbot</p><p class="them">Choose a name for your bot.</p><p class="me">Ulysses</p><p class="them">Now choose a username. It must end in “bot”.</p><p class="me">my_ulysses_4821_bot</p><p class="them">Done! Here’s your token:<br><mark>1234567890:AA…</mark></p></div><figcaption>BotFather’s exact words may be different</figcaption></figure>
     </li>
-    <li class="step" data-n="7" id="telegram">
+    <li class="step" data-n="2" id="gemini">
       <div class="text">
-        <h3>Connect your phone</h3>
+        <h3>Get a Gemini key</h3>
+        <p>Gemini helps Ulysses understand what’s happening.</p>
         <ol>
-          <li>In Fly, choose <strong>Add connector → Custom API</strong>. Fill it in like the picture. Your setup page has Copy buttons.</li>
-          <li>Click <strong>Save</strong>. If Fly’s test says <strong>“unreachable,”</strong> save it anyway. Your setup page will check it.</li>
-          <li>Use the same access settings as before: “Allow all sprites” <strong>off</strong>, and Name Prefix <code>my-ulysses</code>. Click <strong>Save</strong>.</li>
-          <li>On your setup page, click <strong>Check Telegram</strong>, then <strong>Open my Ulysses in Telegram</strong>.</li>
-          <li>In Telegram, tap <strong>Start</strong>. Ulysses should say: <strong>“I’m yours now, and I’ll only talk to you.”</strong></li>
+          <li>On your computer, open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> and sign in.</li>
+          <li>Click <strong>Create API key</strong>. Keep the key ready for step 3, and don’t share it.</li>
         </ol>
-        <label class="tick"><input type="checkbox" data-step="telegram"> I’ve done this</label>
+        <p class="warn">On the free tier, Google may use what Ulysses checks to improve its products. For real personal information, use a paid key.</p>
+        <label class="tick"><input type="checkbox" data-step="gemini"> I’ve done this</label>
       </div>
-      <figure><div class="window"><p class="title">Fly · Add connector · Custom API</p><dl><div><dt>Base API URL</dt><dd><mark>https://api.telegram.org</mark></dd></div><div><dt>Connection name</dt><dd><mark>telegram</mark></dd></div><div><dt>Access token</dt><dd>Your BotFather token</dd></div><div><dt>Authentication method</dt><dd><span class="tabs"><i>Header</i><i class="on">URL path</i></span></dd></div><div><dt>URL path template</dt><dd><mark>bot{token}</mark></dd></div></dl></div><figcaption>Choose URL path, not Header</figcaption></figure>
+      <figure><div class="window"><p class="title">Google AI Studio</p><dl><div><dt>API key</dt><dd><mark>AQ.••••••••••</mark></dd></div></dl><p class="press">Copy</p></div><figcaption>Your key will look different. This page may look different too.</figcaption></figure>
     </li>
-  </ol></section>
-  <section class="part" id="part-3"><h2>Part 3: Set a rule</h2><ol class="steps" start="8">
-    <li class="step" data-n="8" id="rule">
+    <li class="step" data-n="3" id="install">
       <div class="text">
-        <h3>Set and seal your first rule</h3>
+        <h3>Run one command</h3>
+        <p>On a Mac, press <kbd>⌘ Command</kbd> + <kbd>Space</kbd>, type <strong>Terminal</strong> and press <kbd>Return</kbd>. On Linux, open your terminal app.</p>
+        <p>Copy this command, paste it into Terminal and press <kbd>Return</kbd>:</p>
+        <div class="cmd"><code id="cmd-install">cd ~ &amp;&amp; curl -fsSL https://github.com/Milliebanned/ulysses/archive/refs/heads/main.tar.gz | tar xz &amp;&amp; cd ulysses-main &amp;&amp; ./install.sh</code><button type="button" class="copy" data-copy="cmd-install">Copy</button></div>
+        <p>It tells you what to do next:</p>
+        <ul>
+          <li>If it asks to install Fly’s tool, type <kbd>y</kbd>. Press <kbd>Return</kbd> after each answer.</li>
+          <li>Sign in to Fly in your browser. You can make an account there too. Then go back to Terminal.</li>
+          <li>Paste your <strong>token</strong>, then your <strong>key</strong>. <strong>They stay hidden, so it looks like nothing happened.</strong> Press <kbd>Return</kbd> after each one.</li>
+          <li>When it asks about email, type <kbd>y</kbd>. Ulysses gets its own inbox, and <strong>you don’t have to sign up</strong>.</li>
+        </ul>
+        <details><summary>What does it do for me?</summary><p>It creates a small computer called <code>my-ulysses</code> in your Fly account and installs Ulysses there. It adds your Telegram, Gemini and email connections, and limits them to your Ulysses. Your Telegram token and Gemini key go straight to Fly’s connectors. The installer doesn’t save them on your computer or put them where Ulysses runs. AgentMail runs the email inbox. You can <a href="https://github.com/Milliebanned/ulysses" target="_blank" rel="noopener">read the code first</a>.</p></details>
+        <label class="tick"><input type="checkbox" data-step="install"> I’ve done this</label>
+      </div>
+      <figure><div class="term"><p class="title">Terminal</p><pre>1. Your Telegram bot.
+   Paste the token (it stays hidden):
+<b>✓ Telegram is connected</b>
+
+2. Your Gemini key.
+   Paste the key (it stays hidden):
+<b>✓ Gemini is connected</b>
+
+3. Email.
+   Make the inbox? Type y: y
+<b>✓ Email is connected</b>
+
+Your Ulysses is ready. Open this link,
+then tap Start in Telegram:
+
+<mark>https://t.me/my_ulysses_4821_bot?start=…</mark></pre></div><figcaption>This is a shorter version of what you’ll see</figcaption></figure>
+    </li>
+    <li class="step" data-n="4" id="start">
+      <div class="text">
+        <h3>Tap Start</h3>
+        <p>Open the link from Terminal, then tap <strong>Start</strong> in Telegram. If Telegram is only on your phone, send the link to <strong>yourself</strong> and open it there.</p>
+        <p><strong>Don’t share this link.</strong> The first person to use it becomes your Ulysses’s owner. After that, it only answers them.</p>
+        <label class="tick"><input type="checkbox" data-step="start"> I’ve done this</label>
+      </div>
+      <figure><div class="chat"><p class="title">Telegram</p><p class="press">Start</p><p class="them">I’m yours now, and I’ll only talk to you.</p><p class="them">My email address is<br><mark>ulysses-…@agentmail.to</mark></p></div><figcaption>If you added email, Ulysses also sends you its address</figcaption></figure>
+    </li>
+    <li class="step" data-n="5" id="rule">
+      <div class="text">
+        <h3>Set your first rule</h3>
         <ol>
-          <li>In your Ulysses chat, send a rule like this one. Always start with <code>/rule</code>.
+          <li>Send your Ulysses a rule. Start it with <code>/rule</code>.
             <div class="cmd"><code id="cmd-rule">/rule I don’t eat granola. It makes me ill.</code><button type="button" class="copy" data-copy="cmd-rule">Copy</button></div></li>
-          <li>Hold Telegram’s microphone button and record what you’d want to hear. If you see a camera instead, tap it once to switch to the microphone.</li>
-          <li>Check your rule, then tap <strong>Seal it</strong>. Ulysses should reply with a checkpoint number.</li>
+          <li>Hold the microphone button and record what you’d want to hear. Then tap <strong>Seal it</strong> and wait for the checkpoint number.</li>
+          <li>If you added email, test it with nothing open. From your normal email, send this to your Ulysses’s address:
+            <div class="cmd"><code id="cmd-mail">Your order is confirmed. Delivery today: honey almond granola, milk, bananas.</code><button type="button" class="copy" data-copy="cmd-mail">Copy</button></div></li>
         </ol>
-        <p>After that, the bot can’t edit the rule. Ending it takes 72 hours.</p>
+        <p><strong>Your own voice should come to your phone.</strong> You won’t have told Ulysses that you’re breaking a rule. If you skipped email, send it <em>“I’m about to have some granola”</em> in Telegram instead.</p>
         <label class="tick"><input type="checkbox" data-step="rule"> I’ve done this</label>
       </div>
-      <figure><div class="chat"><p class="title">Telegram</p><p class="me">/rule I don’t eat granola. It makes me ill.</p><p class="them">Now hold the microphone button and record what you’d want to hear…</p><p class="me voice"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i> 0:04</p><p class="them">Got it. Seal this rule?</p><p class="press">Seal it</p><p class="them">Sealed, and saved in Sprite checkpoint <mark>v2</mark>. I’m watching.</p></div><figcaption>Your checkpoint number may be different</figcaption></figure>
-    </li>
-    <li class="step" data-n="9" id="check">
-      <div class="text">
-        <h3>Check that it works</h3>
-        <p>Send your Ulysses a normal message, without <code>/rule</code>:</p>
-        <div class="cmd"><code id="cmd-test">I’m about to have some granola.</code><button type="button" class="copy" data-copy="cmd-test">Copy</button></div>
-        <p><strong>It should send back your own voice.</strong> This checks that Ulysses, Gemini and Telegram work together. If nothing comes back, look at <a href="#help">If you get stuck</a>.</p>
-        <p>You had to tell it this time. <strong>The next step lets it watch by itself.</strong></p>
-        <label class="tick"><input type="checkbox" data-step="check"> I’ve done this</label>
-      </div>
-      <figure><div class="chat"><p class="title">Telegram</p><p class="me">I’m about to have some granola.</p><p class="them voice"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i> 0:04</p><p class="them">“I don’t eat granola. It makes me ill.”</p></div><figcaption>You should hear your own voice</figcaption></figure>
-    </li>
-  </ol></section>
-  <section class="part" id="part-4"><h2>Part 4: Let it watch</h2><ol class="steps" start="10">
-    <li class="step" data-n="10" id="email">
-      <div class="text">
-        <h3>Let it watch your email</h3>
-        <p>Email is the connection we’ve used to wake Ulysses with <strong>nothing open</strong>. Ulysses gets its own inbox, so it <strong>never needs your email password</strong>.</p>
-        <ol>
-          <li>Sign up for <a href="https://agentmail.to" target="_blank" rel="noopener">AgentMail</a>, create an API key and copy it. Use this account only for Ulysses.</li>
-          <li>In Fly, add the <strong>AgentMail</strong> connector. Use the same access settings as before.</li>
-          <li>On your setup page, click <strong>Make its inbox</strong>.</li>
-          <li>Copy the private wake-up address from your setup page. In AgentMail, open <strong>Webhooks</strong>, add an endpoint and paste it as the URL. Choose <code>message.received</code>. If you can, turn off its extra choices, such as spam. You don’t need the signing secret. Click <strong>Create</strong>.</li>
-          <li><strong>Now test it.</strong> Close your setup page. From your normal email, send Ulysses’s new address this message, with <em>Your order is confirmed</em> as the subject:
-            <div class="cmd"><code id="cmd-mail">Delivery today, 5-6 pm: honey almond granola x2, milk, bananas, bread.</code><button type="button" class="copy" data-copy="cmd-mail">Copy</button></div>
-            Your phone should get your own voice. In our real test, it started sending about 15 seconds after the email arrived, but it could take longer.</li>
-          <li>Send <code>/setup</code> to your bot to open the setup page again. Follow the part called <strong>Send Ulysses your normal email</strong>. Forward only what you want it to watch, such as orders and invitations. <strong>Leave out password resets and security codes.</strong></li>
-        </ol>
-        <label class="tick"><input type="checkbox" data-step="email"> I’ve done this</label>
-      </div>
-      <figure><div class="path"><div><b>Your normal email</b><span>You choose what to forward</span></div><i></i><div><b>Ulysses’s inbox</b><span>It tells Ulysses that email has arrived</span></div><i></i><div class="lit"><b>Your Sprite wakes</b><span>It checks the email against your rules</span></div><i></i><div class="lamp"><b>Your phone</b><span>Your own voice</span></div></div><figcaption>Once this is set up, you don’t need anything open</figcaption></figure>
-    </li>
-    <li class="step" data-n="11" id="more">
-      <div class="text">
-        <h3>Add your calendar or bank <small>optional</small></h3>
-        <p>Send <code>/setup</code> to your bot whenever you want to add one of these:</p>
-        <ul>
-          <li><strong>Google Calendar:</strong> on a computer, find your calendar’s <em>Secret address in iCal format</em> and paste it into your setup page. Your browser splits it into the pieces Fly needs <strong>without sending it anywhere</strong>. Treat that address like a password.</li>
-          <li><strong>Bank:</strong> connect it through Era with a key that only allows <code>banking:read</code>. Fly’s Era connector can’t move money. Payments may only appear after you’ve made them.</li>
-        </ul>
-        <p class="warn"><strong>There’s no regular timer yet.</strong> Your calendar and bank are only checked when an email wakes Ulysses, or after it restarts. Set up email first.</p>
-        <label class="tick"><input type="checkbox" data-step="more"> I’ve done this</label>
-      </div>
-      <figure><div class="path short"><div><b>Google Calendar</b><span>Read-only</span></div><div><b>Your bank</b><span>Read-only. It can’t move money.</span></div><i></i><div class="lit"><b>Your Ulysses</b><span>Checks them when email wakes it</span></div></div><figcaption>Both are optional</figcaption></figure>
+      <figure><div class="chat"><p class="title">Telegram</p><p class="me">/rule I don’t eat granola. It makes me ill.</p><p class="me voice"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i> 0:04</p><p class="press">Seal it</p><p class="them">Sealed, and saved in Sprite checkpoint <mark>v2</mark>. I’m watching.</p><p class="them voice"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i> 0:04</p><p class="them">“I don’t eat granola. It makes me ill.”<br><br>Why now: an email arrived</p></div><figcaption>The last two messages arrive after your test email. Your checkpoint number may be different.</figcaption></figure>
     </li>
   </ol></section>
 
   <section class="done">
-    <h2>Now close everything.</h2>
-    <p>If your email test worked, new email can now wake Ulysses. You can turn off your computer. If Ulysses notices that you’re about to break a rule, or already are, your phone will get your own voice.</p>
-    <dl>
-      <div><dt><code>/rules</code></dt><dd>See your rules</dd></div>
-      <div><dt><code>/status</code></dt><dd>See what it’s watching</dd></div>
-      <div><dt><code>/setup</code></dt><dd>Connect something else</dd></div>
-      <div><dt><code>/retire 1</code></dt><dd>Start the 72-hour wait to end rule 1</dd></div>
-      <div><dt><code>/keep 1</code></dt><dd>Change your mind and keep rule 1</dd></div>
-    </dl>
+    <h2>That’s it. Close everything.</h2>
+    <p>If your email test worked, you can turn off your computer. New email sent to Ulysses’s address can now wake it.</p>
+    <div class="cols">
+      <div>
+        <h3>Let it see more of your life</h3>
+        <p><strong>Email:</strong> Ulysses only sees email sent to its own address. Set up your normal email to forward what you want it to watch, such as orders and invitations. <strong>Leave out password resets and security codes.</strong></p>
+        <p><strong>Calendar and bank:</strong> these are optional, and Ulysses can only read them. They still need to be connected by hand. There’s no regular timer yet, so they’re only checked when an email wakes Ulysses, or after it restarts.</p>
+        <p>For help with any of these, send <code>/setup</code> to your Ulysses. It will send you a private link to a page that explains what to do. Don’t share the link.</p>
+      </div>
+      <dl>
+        <div><dt><code>/rules</code></dt><dd>See your rules</dd></div>
+        <div><dt><code>/status</code></dt><dd>See what it’s watching</dd></div>
+        <div><dt><code>/retire 1</code></dt><dd>Start the 72-hour wait to end rule 1</dd></div>
+        <div><dt><code>/keep 1</code></dt><dd>Change your mind and keep rule 1</dd></div>
+      </dl>
+    </div>
   </section>
 
   <section class="help" id="help">
     <h2>If you get stuck</h2>
-    <details><summary>Terminal shows an error, or never says “Your Ulysses is ready”</summary><p>Check your internet connection, then run the same command again. If it already made your Ulysses, it will update it and keep your rules and settings. If it says <strong>you already have a Sprite with that name that isn’t a Ulysses</strong>, the first install may have stopped partway. It could also be a different Sprite that you need, so don’t delete it unless you’re sure. To choose another name, run <code>cd ~/ulysses-main &amp;&amp; ./install.sh my-second-ulysses</code>. Then use that name in this guide wherever it says <code>my-ulysses</code>.</p></details>
+    <details><summary>Something went wrong, or I closed Terminal too soon</summary><p>Run the same command again. It skips the parts that are already connected and keeps your rules. If it says <strong>you already have a Sprite with that name that isn’t a Ulysses</strong>, the first install may have stopped partway. It could also be a different Sprite that you need, so don’t delete it unless you’re sure. To use another name, run <code>cd ~/ulysses-main &amp;&amp; ./install.sh my-second-ulysses</code>.</p></details>
+    <details><summary>Nothing appears when I paste my token or key</summary><p>That’s normal. They stay hidden to keep them private. Paste it once, then press Return.</p></details>
+    <details><summary>It won’t accept my token or key</summary><p>Copy the whole thing again, without any other words. Make sure you paste the Telegram token first, then the Gemini key.</p></details>
+    <details><summary>My bot doesn’t answer</summary><p>Run the command again. If it gives you a new Telegram link, open it and tap Start. The bot only answers its owner, so use the Telegram account that first tapped Start.</p></details>
+    <details><summary>My bot says it can’t check something</summary><p>Gemini may be busy, or you may have reached its limit. Wait a few minutes and try again.</p></details>
+    <details><summary>My email test didn’t work</summary><p>Make sure you sealed the rule <strong>before</strong> sending the email, and used the exact address your Ulysses gave you. Send <code>/status</code> to see when it last checked its inbox. Wait a minute, then send a <strong>new</strong> email. Ulysses may have already checked the first one.</p></details>
     <details><summary>Fly says I’ve reached a limit or need a card</summary><p>Open Billing in your Fly dashboard. On November 29, 2026, the Free plan allowed up to 3 Sprites. Check Fly’s prices before you add a card or change plans.</p></details>
-    <details><summary>Fly says Telegram is “unreachable”</summary><p>That also happened to us. Save the connector anyway, then click <strong>Check Telegram</strong> on your setup page. If that works, you can ignore Fly’s message.</p></details>
-    <details><summary>The setup page says it can’t see a connector</summary><p>Open that connector’s access settings in Fly. Make sure “Allow all sprites” is off and Name Prefix is exactly <code>my-ulysses</code>, or the name you chose. Save it, refresh Fly’s page and check that the name is still there. Then click the Check button again.</p></details>
-    <details><summary>My setup link doesn’t work</summary><p>Make sure you copied everything after the <strong>#</strong>. Links expire after 24 hours, and making a new one turns off the old one. Send <code>/setup</code> to your bot for a new link. If you haven’t connected Telegram yet, run the install command again.</p></details>
-    <details><summary>My bot doesn’t answer</summary><p>Click <strong>Check Telegram</strong> on your setup page, then open the bot using the button there and tap <strong>Start</strong>. The bot only answers its owner, so use the Telegram account you first connected.</p></details>
-    <details><summary>My bot says it can’t check something</summary><p>Click <strong>Check Gemini</strong> on your setup page. Gemini may be busy, or you may have reached its limit. Wait a few minutes and try again.</p></details>
-    <details><summary>The email test didn’t work</summary><p>First, make sure step 9 works. Then check that you sealed the rule <strong>before</strong> sending the email, used Ulysses’s new address and chose <code>message.received</code> in AgentMail. Send <code>/setup</code> to your bot, open the link and look for “The wake-up signal works.” After you fix it, <strong>send a new email</strong>. Ulysses may have already checked the first one.</p></details>
-    <details><summary>How do I update Ulysses?</summary><p>Run the install command from step 3 again. If you chose a different name, use this command instead, with your own name at the end: <code>cd ~ &amp;&amp; curl -fsSL https://github.com/Milliebanned/ulysses/archive/refs/heads/main.tar.gz | tar xz &amp;&amp; cd ulysses-main &amp;&amp; ./install.sh my-second-ulysses</code>. Your rules and settings will be kept.</p></details>
-    <details><summary>How do I stop it, or delete it?</summary><p>To stop Ulysses from getting email, turn off forwarding and delete its webhook in AgentMail. To stop it from using a connection, remove that connector in Fly. To delete Ulysses itself, run <code>~/.local/bin/sprite destroy -s my-ulysses</code> in Terminal. Check that the name is right first. <strong>This permanently deletes that Ulysses, its rules and its checkpoints, and can’t be undone.</strong> If Terminal can’t find the file, follow Fly’s <a href="https://docs.fly.io/sprites/cli/installation" target="_blank" rel="noopener">tool instructions</a>. Deleting Ulysses doesn’t remove your data from the other services. Delete its connectors, API keys, Telegram bot and AgentMail inbox separately.</p></details>
+    <details><summary>How do I update Ulysses?</summary><p>Run the command from step 3 again. If you chose a different name, use this command instead, with your own name at the end: <code>cd ~ &amp;&amp; curl -fsSL https://github.com/Milliebanned/ulysses/archive/refs/heads/main.tar.gz | tar xz &amp;&amp; cd ulysses-main &amp;&amp; ./install.sh my-second-ulysses</code>. Your rules and settings will be kept.</p></details>
+    <details><summary>How do I stop it, or delete it?</summary><p>To stop new emails, turn off any forwarding you set up. To stop Ulysses from using a service, remove that connection in Fly. <strong>Don’t remove AgentMail if you want to keep the inbox.</strong> Fly has the only copy of its key, so you couldn’t get back into it. To delete Ulysses itself, run <code>~/.local/bin/sprite destroy -s my-ulysses</code> in Terminal. Check that the name is right first. <strong>This permanently deletes that Ulysses, its rules and its checkpoints, and can’t be undone.</strong> If Terminal can’t find the file, follow Fly’s <a href="https://docs.fly.io/sprites/cli/installation" target="_blank" rel="noopener">tool instructions</a>. Deleting Ulysses doesn’t remove your data from the other services. Remove its Fly connections, and delete its Gemini key and Telegram bot separately. Removing the AgentMail connection <strong>doesn’t delete the inbox or its emails</strong>. The installer doesn’t give you a way to delete them, so you’d need to contact AgentMail. If you connected a calendar or bank, remove that access too.</p></details>
     <p>Still stuck? <a href="https://github.com/Milliebanned/ulysses/issues" target="_blank" rel="noopener">Ask for help on GitHub</a>. It’s public, so <strong>don’t post any keys, tokens, private links or personal information</strong>.</p>
   </section>
 </main>

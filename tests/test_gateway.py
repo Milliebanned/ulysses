@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from ulysses.gateway import Gateway, check_headers, multipart
+from ulysses.gateway import Gateway, check_headers, find, multipart
 
 LIST = {
     "connections": [
@@ -60,6 +60,14 @@ class GatewayTests(unittest.TestCase):
         self.assertTrue(gw.base_url("custom_api", "telegram").endswith("/custom_api/tg1"))
         with self.assertRaises(LookupError):
             gw.base_url("custom_api", "nope")
+
+    def test_prefers_this_ulysses_own_connector(self):
+        def conn(name):
+            return {"provider": "custom_api", "display_name": name}
+        both = [conn("telegram"), conn("calendar"), conn("telegram-my-ulysses")]
+        self.assertEqual(find(both, "custom_api", "telegram")["display_name"], "telegram-my-ulysses")
+        self.assertEqual(find(both[:2], "custom_api", "telegram")["display_name"], "telegram")
+        self.assertIsNone(find([conn("telegrams")], "custom_api", "telegram"))
 
     def test_url_is_built_from_discovered_base(self):
         rec = Recorder()

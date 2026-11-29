@@ -37,7 +37,7 @@ You can also tell Ulysses what's happening, and it checks that too.
 | Bank activity (read-only) | Reads a practice account; alerts covered by automated tests, not yet by a real event |
 | Your own calendar (read-only) | Built and covered by automated tests; not yet tested with a real calendar |
 | A timer for checking the calendar and bank | Not built yet. For now, they're checked when email wakes Ulysses, or after it restarts. |
-| A one-command install and private setup page | Updating an existing Ulysses, and the Gemini and Telegram checks, were tested for real. A brand-new install, and setting up email or a calendar through the page, haven't been. |
+| A one-command install that adds the connections and makes an inbox | Tested with stand-ins for Fly and AgentMail, including failures. A real new install hasn't been finished yet. |
 | A trusted witness, and using Box, Pinecone and Apify in the agent | Not built yet |
 
 In the **live demo**, you seal rules, then an example email, calendar event or payment arrives. You don't say that you're
@@ -67,35 +67,40 @@ The phone is on the page, and the demo never sends email or messages anyone.
 ## Get your own Ulysses
 
 Everyone runs their own copy, on their own Fly account with their own connections. Nobody shares a Ulysses.
-You need a Mac or Linux computer, a Fly account, a Google account for Gemini, and Telegram. The installer asks before
+You need a Mac or Linux computer, Telegram, a Google account for Gemini, and a Fly account. The installer asks before
 adding Fly's `sprite` tool. If you don't use a terminal,
 someone you trust can do this part. They'll be able to control your Ulysses if they can access your Fly account.
 
-**New to this? Follow the [illustrated step-by-step guide](https://ulysses-b6w3m.sprites.app/start).**
+**Follow the [illustrated five-step guide](https://ulysses-b6w3m.sprites.app/start).** In short:
 
-```sh
-cd ~ && curl -fsSL https://github.com/Milliebanned/ulysses/archive/refs/heads/main.tar.gz | tar xz && cd ulysses-main && ./install.sh
-```
+1. Make a Telegram bot with @BotFather and copy its token.
+2. Copy a [Gemini key](https://aistudio.google.com/apikey).
+3. Run this command. Sign in to Fly, paste the two codes and answer its questions:
 
-This makes your Ulysses and prints a **private link to its setup page**. The page helps you:
+   ```sh
+   cd ~ && curl -fsSL https://github.com/Milliebanned/ulysses/archive/refs/heads/main.tar.gz | tar xz && cd ulysses-main && ./install.sh
+   ```
 
-1. **Connect Gemini and your phone.** Check each connection, then tap **Start** in Telegram. After that, it only answers you.
-2. **Add email (optional).** Ulysses makes its own inbox, so it never needs your email password. You choose what to forward to it.
-3. **Add Google Calendar (optional, read-only).** Your browser splits the secret address into the pieces Fly needs, without sending it anywhere.
-4. **Add your bank (optional, read-only)** through Era.
+4. Open the link it gives you and tap **Start** in Telegram. After that, your Ulysses only answers you.
+5. Set a rule, record your voice, seal it and **close everything**.
 
-You add each connector in Fly's dashboard, because Fly doesn't let an app add them for you. The page shows you what
-to enter. Fly keeps the keys, and Ulysses never sees them.
+The installer creates your Sprite and adds the connections through Fly's API. Each one is limited by label to your Ulysses.
+With your permission, it also makes an AgentMail inbox that can only receive email. You don't need to sign up for it. Its
+wake-up signal only covers that inbox. Keys go straight to Fly's connectors. The installer doesn't save them on your computer
+or put them on the Sprite. Fly has the only copy of the inbox's key, so if you remove that connection, you can't get back
+into the inbox.
 
-Then set a rule in Telegram, record your voice, seal it and **close everything**. Send `/setup` to your bot whenever
-you want to connect something else. Run the same command again to update Ulysses. Your rules and settings are kept.
+To forward your normal email, or connect a calendar or bank, send `/setup` to your bot. You still set those up by hand.
+Run the same command again to update Ulysses or finish setup. Your rules and settings are kept.
 
-The services have their own accounts, limits and prices. Fly charges for anything beyond your plan's included usage.
+The services have their own limits and prices. Fly charges for anything beyond your plan's included usage.
 
 ## Limits
 
 - **It isn't a medical device.** It can miss things or choose the wrong rule, so **silence never means something is safe.**
   It hasn't been tested with people who have memory loss.
+- **If Fly can't wake the Sprite, Ulysses can't warn anyone.** This happened to the builder's Ulysses on November 29, 2026,
+  after the real email test. It's designed to check for anything it missed when it starts again, but that may be too late.
 - **It can only notice what it's connected to or told.** It can't see your kitchen.
 - **Bank records often appear after a payment,** and they show the shop, not what you bought.
 - **A malicious email could still hide a warning.** Our first version missed one (it scored 63%, and 70% is needed). The current

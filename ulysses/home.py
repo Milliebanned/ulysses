@@ -5,8 +5,9 @@ are just doorbells. What they send is ignored, and Ulysses reads what's new thro
 its own connectors, so a fake one can't slip in a fake event. The setup page holds
 nothing private, and its data needs the key from a private link.
 
-    python3 -m ulysses.home start --url https://... --name my-ulysses   # prints the setup link
-    python3 -m ulysses.home                                             # runs the service
+    python3 -m ulysses.home        # runs the service
+
+install.sh uses the other commands: start, done, bell, connect and link.
 """
 
 from __future__ import annotations
@@ -17,12 +18,15 @@ import json
 import os
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from zoneinfo import ZoneInfo
+
 from . import __version__, db, setup
 from .agent import Agent, new_secret
-from .gateway import gateway
+from .gateway import GatewayError, gateway
 
 MAX_BODY = 200_000
 STATIC = Path(__file__).parent / "static"
@@ -145,7 +149,30 @@ def start(args) -> None:
     for key in ("telegram_secret", "bell_secret"):
         if AGENT.get(key) is None:
             AGENT.set(key, new_secret())
+    if AGENT.get("timezone") is None:
+        try:
+            ZoneInfo(args.timezone)
+            AGENT.set("timezone", args.timezone)
+        except Exception:
+            pass  # the setup page can set it later
     print(setup.new_link(AGENT))
+
+
+def connect(args) -> int:
+    """Check a connection the installer just added. Prints what's wrong, if anything."""
+    for attempt in range(4):  # a new connector can take a few seconds to appear
+        try:
+            if args.part == "email":
+                setup.use_inbox(AGENT, args.inbox)
+            else:
+                setup.connect(AGENT, args.part, {})
+            print("ok")
+            return 0
+        except (setup.SetupError, LookupError, GatewayError) as e:
+            problem = str(e) if isinstance(e, setup.SetupError) else "That connection isn't working yet."
+            time.sleep(3 if attempt < 3 else 0)
+    print(problem)
+    return 1
 
 
 def main() -> None:
@@ -153,10 +180,24 @@ def main() -> None:
     AGENT = Agent(gateway, db.connect())
     if len(sys.argv) > 1:
         parser = argparse.ArgumentParser(prog="ulysses.home")
-        command = parser.add_subparsers(dest="command", required=True).add_parser("start")
+        commands = parser.add_subparsers(dest="command", required=True)
+        command = commands.add_parser("start")
         command.add_argument("--url", required=True)
         command.add_argument("--name", required=True, help="this Sprite's name")
-        return start(parser.parse_args())
+        command.add_argument("--timezone", default="UTC")
+        command = commands.add_parser("connect")
+        command.add_argument("part", choices=["telegram", "gemini", "email"])
+        command.add_argument("inbox", nargs="?")
+        for name in ("done", "bell", "link"):
+            commands.add_parser(name)
+        args = parser.parse_args()
+        if args.command == "start":
+            return start(args)
+        if args.command == "connect":
+            sys.exit(connect(args))
+        print({"done": lambda: " ".join(setup.done(AGENT)), "bell": lambda: setup.bell(AGENT),
+               "link": lambda: setup.start_link(AGENT) or ""}[args.command]())
+        return
     port = int(os.environ.get("PORT", "8080"))
     threading.Thread(target=AGENT.watch, daemon=True).start()  # catch up after a cold start
     print(f"Ulysses {__version__} (private) listening on :{port}", flush=True)

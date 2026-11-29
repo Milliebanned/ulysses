@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 
 from . import ics
 from .agent import new_secret
-from .gateway import GatewayError
+from .gateway import GatewayError, find
 
 LINK_SECONDS = 24 * 3600
 
@@ -40,8 +40,7 @@ def state(agent) -> dict:
     connections = agent.gw.connections(refresh=True)
 
     def has(provider, name=None):
-        return any(c.get("provider") == provider and (name is None or (c.get("display_name") or "").lower() == name)
-                   for c in connections)
+        return find(connections, provider, name) is not None
     secret = agent.get("bell_secret")
     return {
         "sprite": agent.get("sprite_name"), "timezone": agent.get("timezone"),
@@ -51,11 +50,31 @@ def state(agent) -> dict:
         "telegram": bool(agent.get("bot")), "owner": agent.get("owner") is not None,
         "start_link": start_link(agent),
         "inbox": agent.get("inbox"),
-        "bell": f"{agent.get('url')}/bell/{secret}" if agent.get("inbox") and secret else None,
+        "bell": bell(agent) if agent.get("inbox") and secret else None,
         "bell_rang": agent.get("bell_rang") is not None,
         "calendar": bool(agent.get("watch_calendar")), "bank": bool(agent.get("watch_bank")),
         "rules": len(agent.pacts("sealed")),
     }
+
+
+def done(agent) -> list[str]:
+    """The parts of setup that are finished, so the installer can skip them."""
+    parts = {"telegram": agent.get("bot"), "gemini": agent.get("gemini_ok"), "email": agent.get("inbox")}
+    return [name for name, value in parts.items() if value]
+
+
+def bell(agent) -> str:
+    return f"{agent.get('url')}/bell/{agent.get('bell_secret')}"
+
+
+def use_inbox(agent, inbox: str) -> None:
+    """Use the inbox the installer just made, once it can really be read."""
+    with agent.lock:
+        if agent.get("inbox"):
+            return
+        agent.gw.connections(refresh=True)
+        agent.gw.request("agentmail", f"v0/inboxes/{inbox}/messages?limit=1")
+        agent.set("inbox", inbox)
 
 
 def start_link(agent) -> str | None:
