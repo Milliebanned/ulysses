@@ -83,7 +83,9 @@ this address isn't built yet.
   It hasn't been tested with people who have memory loss.
 - **It can only notice what it's connected to or told.** It can't see your kitchen.
 - **Bank records often appear after a payment,** and they show the shop, not what you bought.
-- **A malicious email could hide a warning.** In one test, a trick email lowered a match from 90% to 63%, below the 70% needed.
+- **A malicious email could still hide a warning.** Our first version missed one (it scored 63%, and 70% is needed). The current
+  version caught all three trick emails we tried, scoring 78% to 97%, but others could still get through.
+- **It only checks for your rules.** With just a rule about sending money, it stayed quiet about a fake "confirm your password" email.
 - **It reminds you but never blocks you.** People can change their minds. Set it up only with the person's agreement.
 - **"Sealed" has limits.** The bot can't edit a sealed rule, but whoever controls the Fly account controls the Sprite.
 - **Gemini reads the rules and events it checks.** On its free tier, Google may use them to improve its products,
