@@ -28,8 +28,8 @@ from .demo import EVENTS, RULES, Demo, DemoError
 from .gateway import gateway
 
 STATIC = Path(__file__).parent / "static"
-PUBLIC = {"app.css", "app.js", "docs.css", "docs.js"}  # the private setup page isn't served here
-PAGES = {"/": "index.html", "/docs": "docs.html", "/docs/": "docs.html"}
+PUBLIC = {"app.css", "app.js", "landing.css", "landing.js", "docs.css", "docs.js"}  # the private setup page isn't served here
+PAGES = {"/": "index.html", "/demo": "demo.html", "/demo/": "demo.html", "/docs": "docs.html", "/docs/": "docs.html"}
 MAX_BODY = 4096
 MAX_SIGNAL = 1_000_000  # an AgentMail signal can include a whole email, which is ignored
 MAIL_EVERY = 4  # seconds between inbox checks, however many visitors are waiting

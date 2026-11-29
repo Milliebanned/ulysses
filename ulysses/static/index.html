@@ -10,7 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Marcellus&display=swap">
 <link rel="stylesheet" href="/static/app.css">
-<script src="/static/app.js" defer></script>
+<link rel="stylesheet" href="/static/landing.css">
+<script src="/static/landing.js" defer></script>
 </head>
 <body>
 
@@ -18,7 +19,7 @@
   <div class="sky" aria-hidden="true"><i class="moon"></i></div>
   <header class="bar">
     <a class="mark" href="#top" id="top">Ulysses</a>
-    <nav><a href="#try">See the demo</a><a href="/docs">Docs</a><a class="nav-try" href="#yours">Get your own</a></nav>
+    <nav><a href="/demo">See the demo</a><a href="/docs">Docs</a><a class="nav-try" href="#yours">Get your own</a></nav>
   </header>
 
   <div class="whispers" aria-hidden="true">
@@ -31,7 +32,7 @@
     <p>Set your own rules while your mind is clear, and record your voice. Ulysses watches your email, calendar and bank. When you’re about to break a rule, your phone buzzes. <em>It’s you.</em></p>
     <div class="row">
       <a class="btn" href="#yours">Get your own</a>
-      <a class="btn ghost" href="#try">See the demo</a>
+      <a class="btn ghost" href="/demo">See the demo</a>
     </div>
     <small>The demo takes about a minute. No sign-up.</small>
   </div>
@@ -77,87 +78,43 @@
 </section>
 
 <main>
-  <section class="real" id="real">
-    <h2>Set it up once. Then live your life.</h2>
-    <ol>
-      <li><strong>Set it up</strong><span>You get your own private Ulysses. Choose whether it can watch your email, calendar or bank.</span></li>
-      <li><strong>Set your rules</strong><span>Do it in Telegram, record your voice, then close everything.</span></li>
-      <li><strong>Live your life</strong><span>Say a grocery email includes something you don’t eat. Ulysses notices, and your own voice comes to your phone. <b>You don’t have to open anything or press a button first.</b></span></li>
-    </ol>
+  <section class="story" id="how-it-works" aria-labelledby="story-title">
+    <div class="scene" data-beat="0">
+      <div class="words">
+        <h2 id="story-title">Set it up once. Then live your life.</h2>
+        <ol class="beats">
+          <li><strong>Seal a rule</strong><p>Choose it while your mind is clear, and record what you’d want to hear.</p></li>
+          <li><strong>Close everything</strong><p>Ulysses can sleep on its own computer until something wakes it.</p></li>
+          <li><strong>Life happens</strong><p>A grocery email arrives. Nobody mentions your rule, but Ulysses sees the connection.</p></li>
+          <li><strong>It’s you</strong><p>Your phone buzzes with your own voice. You didn’t have to open anything first.</p></li>
+        </ol>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <svg class="line" viewBox="0 0 600 600" preserveAspectRatio="none">
+          <path class="shadow" pathLength="1" d="M180 150 C60 280 130 400 270 385 S520 320 440 480"/>
+          <path class="cord" pathLength="1" d="M180 150 C60 280 130 400 270 385 S520 320 440 480"/>
+        </svg>
+        <div class="note-card"><span class="seal">U</span><p>I don’t eat granola. It makes me ill.</p><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="sleep"><i></i><span>Asleep. Watching for new email.</span></div>
+        <div class="letter"><small>New email</small><strong>Your order is confirmed</strong><ul><li>Milk</li><li>Bananas</li><li class="caught">Honey almond granola</li><li>Bread</li></ul></div>
+        <div class="buzz"><small>New voice message</small><b>U</b><strong>You</strong><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      </div>
+    </div>
   </section>
 
-  <section class="try" id="try">
+  <section class="sirens">
     <div class="head">
-      <p class="pretend">This is a demo</p>
-      <h2>See what it would do</h2>
-      <p>We can’t connect to your real life here, so <strong>you choose something to pretend just happened</strong>. The real Ulysses doesn’t need these buttons.</p>
+      <h2>Every life has its Sirens</h2>
+      <p>Pressure, habit and forgetting can all pull you away from what you decided. You can set rules for any part of your life.</p>
     </div>
-
-    <div class="deck">
-      <div class="steps">
-        <form class="panel" id="rule-panel">
-          <h3>1. Choose some rules</h3>
-          <div class="chips" id="chips" role="group" aria-label="Ready-made rules"></div>
-          <label for="rules">One rule per line, up to five</label>
-          <textarea id="rules" rows="5" maxlength="1300" required></textarea>
-          <p class="hint">Google Gemini reads what you type, so please don’t enter private details.</p>
-          <button class="btn" id="seal" type="submit">Seal my rules</button>
-          <p class="error" id="rule-error" role="alert" hidden></p>
-        </form>
-
-        <article class="panel sealed" id="sealed" hidden>
-          <div class="wax" aria-hidden="true">U</div>
-          <h3>Sealed</h3>
-          <div class="sealed-rules" id="sealed-rules"></div>
-          <p class="hint">Seal <code id="seal-print"></code>. This demo has no way to edit it. On your own Ulysses, sealing also takes a real Sprite checkpoint, and ending a rule takes 72 hours.</p>
-          <button class="link" id="again" type="button">Start over</button>
-        </article>
-
-        <section class="panel" id="voice-panel" hidden>
-          <h3>2. Record your voice <small>optional</small></h3>
-          <p class="hint">What would stop you? Your recording stays in this browser and is never uploaded.</p>
-          <div class="row">
-            <button class="btn ghost" id="record" type="button">Record my voice</button>
-            <span id="voice-state" role="status">If you skip this, you’ll hear a sample voice.</span>
-          </div>
-          <audio id="preview" controls hidden></audio>
-        </section>
-
-        <section class="panel life" id="life-panel" hidden>
-          <h3>3. Pretend something happens</h3>
-          <p class="hint">Choose an email, calendar event or payment, as if it just appeared in your life. They’re made up, but Ulysses really checks them. Some should break a rule, and some shouldn’t.</p>
-          <ul class="events" id="events"></ul>
-          <p class="error" id="event-error" role="alert" hidden></p>
-        </section>
-
-        <section class="panel mail" id="mail-panel" hidden>
-          <h3>Or try it with a real email</h3>
-          <p>Write to Ulysses as if you were a shop, a friend or a stranger. It might be an order, an invitation or a request. <strong>Keep the code in the subject</strong> so it checks the email against your rules.</p>
-          <p class="address"><span>To</span><code id="mail-to"></code></p>
-          <p class="address"><span>Code</span><code id="mail-code"></code></p>
-          <div class="row">
-            <a class="btn" id="mail-link">Write an email</a>
-            <button class="btn ghost" id="mail-sent" type="button">I sent it another way</button>
-          </div>
-          <p class="hint">Gemini reads the email. This site never replies and doesn’t save its text, but the email stays in the demo inbox at AgentMail. Please don’t send anything private.</p>
-          <p id="mail-state" role="status"></p>
-        </section>
-      </div>
-
-      <div class="watch">
-        <div class="phone" id="phone" data-state="idle">
-          <div class="screen">
-            <p class="phone-top" id="phone-top">Your phone</p>
-            <div class="face" aria-hidden="true">U</div>
-            <p class="caller" id="caller">All quiet</p>
-            <p class="phone-text" id="phone-text" role="status">Seal your rules, then choose something to happen.</p>
-            <button class="answer" id="answer" type="button" hidden>Listen</button>
-          </div>
-        </div>
-        <ol class="rope" id="rope" aria-label="What Ulysses did"></ol>
-        <p class="hint phone-note">In this demo, the phone is on the page. On your own Ulysses, your recording comes to your real phone through Telegram, with no website open.</p>
-      </div>
-    </div>
+    <ul>
+      <li><q>Granola? You love granola.</q><svg viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 15 C40 2 60 28 100 15 S160 2 198 15"/></svg><strong>I don’t eat granola. It makes me ill.</strong></li>
+      <li><q>It’s only 14 miles. You’ll be fine.</q><svg viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 15 C40 2 60 28 100 15 S160 2 198 15"/></svg><strong>I don’t drive after dark anymore.</strong></li>
+      <li><q>One glass won’t hurt.</q><svg viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 15 C40 2 60 28 100 15 S160 2 198 15"/></svg><strong>I don’t drink anymore. I like who I am without it.</strong></li>
+      <li><q>Just say yes. Work it out later.</q><svg viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 15 C40 2 60 28 100 15 S160 2 198 15"/></svg><strong>I’m not taking on new projects until my book is finished.</strong></li>
+      <li><q>You’re due a win.</q><svg viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 15 C40 2 60 28 100 15 S160 2 198 15"/></svg><strong>I don’t bet anymore.</strong></li>
+      <li><q>Send it tonight. Don’t tell anyone.</q><svg viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 15 C40 2 60 28 100 15 S160 2 198 15"/></svg><strong>I don’t send money to strangers.</strong></li>
+    </ul>
   </section>
 
   <section class="proof" id="proof">
@@ -214,11 +171,19 @@ cd ulysses
       <p class="hint">You’ll need Fly’s <a href="https://docs.fly.io/sprites/quickstart">sprite tool</a>. You also add each connector in Fly yourself, and the setup page shows you what to enter. We’ve tested the installer by updating an existing Ulysses, but not with a brand-new install yet.</p>
     </div>
   </section>
+
+  <section class="closing">
+    <h2>Let the clearest version of you have a say.</h2>
+    <div class="row">
+      <a class="btn" href="#yours">Get your own</a>
+      <a class="btn ghost" href="/demo">See the demo</a>
+    </div>
+  </section>
 </main>
 
 <footer>
   <p>Homer’s Ulysses had himself tied to the mast, so he could hear the Sirens without steering toward them.</p>
-  <p>Built for <a href="https://fly.io/hacksgiving/">Fly.io Hacksgiving 2026</a>. This demo never sends email or messages anyone.</p>
+  <p>Built for <a href="https://fly.io/hacksgiving/">Fly.io Hacksgiving 2026</a>. The demo never sends email or messages anyone.</p>
 </footer>
 </body>
 </html>

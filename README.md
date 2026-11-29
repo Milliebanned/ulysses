@@ -14,7 +14,7 @@ That really happened on November 29, 2026, with a real email sent as a test. Hom
 tied to the mast *before* the Sirens sang. This is the same idea, for any part of life: health, memory,
 habits, time, relationships or money.
 
-**[Try the live demo](https://ulysses-b6w3m.sprites.app)** (about a minute, no sign-up) · **[Read the docs](https://ulysses-b6w3m.sprites.app/docs)**
+**[Website](https://ulysses-b6w3m.sprites.app)** · **[Try the live demo](https://ulysses-b6w3m.sprites.app/demo)** (about a minute, no sign-up) · **[Read the docs](https://ulysses-b6w3m.sprites.app/docs)**
 
 Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/).
 

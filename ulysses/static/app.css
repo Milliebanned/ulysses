@@ -69,13 +69,9 @@ button, textarea { font: inherit; color: inherit; }
 @keyframes drift { to { transform: translateX(-50%); } }
 @keyframes lure { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 28% { opacity: .9; } 38%, 100% { transform: translateX(-38vw); opacity: 0; } }
 
-/* ---- the real thing ---- */
-.real ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px); margin-top: 44px; padding: 0; list-style: none; counter-reset: step; }
-.real li { display: grid; gap: 10px; align-content: start; counter-increment: step; }
-.real li::before { content: counter(step); font: 400 54px/1 var(--display); color: var(--lamp); }
-.real strong { font: 400 28px/1.2 var(--display); }
-.real span { color: var(--foam); font-size: 18px; } .real b { color: var(--bone); font-weight: 600; }
-.try { background: #0a202a; }
+/* ---- demo page ---- */
+.demo-page .head h1 { font-size: clamp(42px, 6vw, 76px); line-height: 1; }
+.demo-page main > .try { padding-top: clamp(28px, 4vw, 56px); }
 .pretend { justify-self: start; padding: 4px 14px; border-radius: 4px; background: var(--lamp); color: #1b1204 !important; font-size: 17px !important; font-weight: 600; }
 .panel h3 small { color: var(--foam); font: 400 16px/1 var(--body); }
 
@@ -183,7 +179,7 @@ footer { display: grid; gap: 8px; padding: 44px var(--pad) 60px; border-top: 1px
   .ship { right: 50%; bottom: 60px; width: min(88vw, 430px); margin-right: calc(min(88vw, 430px) / -2); }
   .waves { height: 130px; }
   .whispers span:nth-child(n) { top: 57%; } .whispers span:nth-child(even) { top: 62%; }
-  .real ol, .deck, .reasons, .yours { grid-template-columns: minmax(0, 1fr); }
+  .deck, .reasons, .yours { grid-template-columns: minmax(0, 1fr); }
   .watch { position: static; }
   .log li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 
