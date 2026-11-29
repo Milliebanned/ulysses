@@ -4,7 +4,7 @@ Only three things can wake it: Telegram, the email bell and the timer. The email
 bell and the timer are just doorbells. What they send is ignored, and Ulysses
 reads what's new through its own connectors, so a fake one can't slip in a fake event.
 
-    python3 -m ulysses.home setup --url https://... [--inbox a@agentmail.to] [--bank] [--timezone ...]
+    python3 -m ulysses.home setup --url https://... [--inbox a@agentmail.to] [--bank] [--calendar] [--timezone ...]
     python3 -m ulysses.home            # run the service on port 8080
 """
 
@@ -102,6 +102,7 @@ def setup(args) -> None:
     AGENT.set("timezone", args.timezone)
     AGENT.set("inbox", args.inbox)
     AGENT.set("watch_bank", args.bank)
+    AGENT.set("watch_calendar", args.calendar)
     if args.owner_stdin:
         AGENT.set("owner", int(sys.stdin.read().strip()))
     AGENT.baseline()
@@ -110,7 +111,8 @@ def setup(args) -> None:
         "allowed_updates": ["message", "callback_query"], "drop_pending_updates": True, "max_connections": 1,
     })
     print("Telegram can now wake Ulysses.")
-    print(f"Email: {args.inbox or 'not connected'} | Bank: {'on, read-only' if args.bank else 'not connected'}")
+    print(f"Email: {args.inbox or 'not connected'} | Bank: {'on, read-only' if args.bank else 'not connected'} | "
+          f"Calendar: {'on, read-only' if args.calendar else 'not connected'}")
     if AGENT.get("owner") is None:
         if AGENT.get("pairing_code") is None:
             AGENT.set("pairing_code", new_secret()[:16])
@@ -128,6 +130,7 @@ def main() -> None:
         command.add_argument("--url", required=True)
         command.add_argument("--inbox")
         command.add_argument("--bank", action="store_true")
+        command.add_argument("--calendar", action="store_true", help="a Custom API connector named calendar")
         command.add_argument("--timezone", default="UTC")
         command.add_argument("--owner-stdin", action="store_true", help="read the owner's chat ID from stdin")
         return setup(parser.parse_args())

@@ -1,14 +1,23 @@
 import json
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from ulysses import agent as agent_module
-from ulysses import db
+from ulysses import db, ics
 from ulysses.agent import NO_FACTS, WAIT_SECONDS, Agent
 from ulysses.gateway import GatewayError
 
 OWNER, STRANGER = 111, 222
+
+
+NOW = datetime(2026, 11, 29, 12, tzinfo=timezone.utc)
+
+
+def calendar(*events):
+    return "BEGIN:VCALENDAR\r\n" + "".join(f"BEGIN:VEVENT\r\n{e}\r\nEND:VEVENT\r\n" for e in events if e) + "END:VCALENDAR"
 
 
 class World:
@@ -17,6 +26,7 @@ class World:
     def __init__(self):
         self.emails, self.bank, self.sent = [], [], []
         self.down = set()
+        self.ics = ""
 
     def add_email(self, n, text, subject="Hello"):
         self.emails.insert(0, {"message_id": f"<{n}@x>", "thread_id": f"t{n}", "subject": subject, "from": "a@b.c",
@@ -43,6 +53,9 @@ class World:
                 rule = json.loads(q["instructions"].split("own life: ")[1].split(" Their agent")[0])
                 hit = rule.rstrip(".").split()[-1].lower() in json_body["input"].lower()
                 data["answers"][key] = {"noul": 0.95 if hit else 0.05}
+        elif provider == "custom_api" and name == "calendar":
+            assert (method, path) == ("GET", "basic.ics")
+            return type("R", (), {"body": calendar(self.ics).encode()})()
         elif provider == "custom_api":
             assert name == "telegram"
             self.sent.append((path, json_body))
@@ -217,6 +230,33 @@ class AgentTests(unittest.TestCase):
         self.agent.watch()
         self.assertEqual(len(self.voices()), 1)
 
+    def watch_calendar(self, summary, start="20261130T203000"):
+        self.clock[0] = NOW.timestamp()
+        self.agent.set("inbox", None)
+        self.agent.set("watch_calendar", True)
+        self.world.ics = f"UID:1\r\nDTSTART:{start}Z\r\nDTEND:20261130T230000Z\r\nSUMMARY:{summary}"
+
+    def test_own_calendar_event_reaches_the_owner_once_without_an_email(self):
+        self.watch_calendar("Pizza and granola night")
+        self.seal()
+        self.agent.watch()
+        self.agent.watch()
+        self.assertEqual(len(self.voices()), 1)
+        self.assertIn("Pizza and granola night", self.voices()[0]["caption"])
+
+    def test_a_new_rule_is_checked_against_events_already_in_the_calendar(self):
+        self.watch_calendar("Granola and wine night")
+        self.seal()
+        self.agent.watch()
+        self.seal("I don't drink wine.", voice="wine-voice")
+        self.agent.watch()
+        self.assertEqual([v["voice"] for v in self.voices()], ["my-voice", "wine-voice"])
+
+    def test_a_broken_calendar_feed_is_retried(self):
+        self.watch_calendar("x")
+        self.world.down = {"custom_api"}
+        self.assertEqual(self.agent.watch(), {"calendar": "will retry"})
+
     def test_number_rules_use_code(self):
         def breaks(kind, limit, at=0.0, has_time=True, **facts):
             event = {"source": "agentmail", "at": at, "has_time": has_time, "facts": {**NO_FACTS, **facts}}
@@ -236,6 +276,35 @@ class AgentTests(unittest.TestCase):
                     return type("R", (), {"json": lambda self: part})()
             with self.assertRaises(RuntimeError):
                 agent_module.read_facts(Gemini(), "x")
+
+
+class CalendarFeedTests(unittest.TestCase):
+    TZ = ZoneInfo("America/Los_Angeles")
+
+    def read(self, *events):
+        return ics.upcoming(calendar(*events), NOW, self.TZ)
+
+    def test_reads_time_zones_folded_lines_and_escaped_text(self):
+        [e] = self.read("UID:1\r\nDTSTART;TZID=America/New_York:20261130T233000\r\n"
+                        "DTEND;TZID=America/New_York:20261201T020000\r\nSUMMARY:Dinner\\, at To\r\n m's\r\n"
+                        "BEGIN:VALARM\r\nDESCRIPTION:alarm text\r\nEND:VALARM")
+        self.assertEqual((e["title"], e["start"].hour, e["end"].hour, e["notes"]), ("Dinner, at Tom's", 20, 23, ""))
+
+    def test_skips_past_cancelled_and_far_away_events(self):
+        self.assertEqual(self.read("UID:1\r\nDTSTART:20261101T100000Z\r\nDTEND:20261101T110000Z",
+                                   "UID:2\r\nDTSTART:20261130T100000Z\r\nSTATUS:CANCELLED",
+                                   "UID:3\r\nDTSTART:20270301T100000Z",
+                                   "UID:4\r\nDTSTART:20250101T100000Z\r\nRRULE:FREQ=DAILY;UNTIL=20250201"), [])
+
+    def test_keeps_all_day_and_active_repeating_events(self):
+        daily, whole_day = self.read("UID:1\r\nDTSTART;VALUE=DATE:20261130\r\nSUMMARY:Trip",
+                                     "UID:2\r\nDTSTART:20250101T100000Z\r\nRRULE:FREQ=WEEKLY;BYDAY=FR")
+        self.assertEqual(daily["repeats"], "FREQ=WEEKLY;BYDAY=FR")
+        self.assertTrue(whole_day["all_day"])
+
+    def test_rejects_something_that_is_not_a_calendar(self):
+        with self.assertRaises(ValueError):
+            ics.upcoming("<html>Sign in</html>", NOW, self.TZ)
 
 
 if __name__ == "__main__":

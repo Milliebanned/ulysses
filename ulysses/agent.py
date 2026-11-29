@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
-from . import db, engine
+from . import db, engine, ics
 from .gateway import GatewayError
 
 SCHEMA = """
@@ -48,6 +48,7 @@ WAIT_SECONDS = 72 * 3600
 MAX_PACTS = 20
 MAX_ALERTS_PER_DAY = 20
 MAX_TEXT = 3000
+MAX_CALENDAR = 60  # most calendar events checked each time
 
 HELP = (
     "I work for the best version of you.\n\n"
@@ -147,9 +148,10 @@ class Agent:
         def seen(key):
             at = self.get(key)
             return f"last checked {self.local(at):%a %H:%M}" if at else "not checked yet"
-        inbox, bank = self.get("inbox"), self.get("watch_bank")
+        inbox, bank, calendar = self.get("inbox"), self.get("watch_bank"), self.get("watch_calendar")
         return (f"Rules I'm watching: {len(self.pacts('sealed'))}\n"
                 f"Email and invitations: {f'{inbox}, {seen('email_checked')}' if inbox else 'not connected'}\n"
+                f"Calendar (read-only): {seen('calendar_checked') if calendar else 'not connected'}\n"
                 f"Bank (read-only): {seen('bank_checked') if bank else 'not connected'}\n"
                 "Telegram: connected")
 
@@ -232,7 +234,7 @@ class Agent:
         db.record_event(self.conn, event["kind"], event["source"], payload, event["id"])
 
     def _reach_owner(self, pact: dict, event: dict) -> None:
-        key = f"{event['source']}:{event['id']}"
+        key = f"{event['source']}:{event.get('alert_id', event['id'])}"
         row = self.conn.execute("SELECT delivered FROM alerts WHERE pact = ? AND event = ?",
                                 (pact["id"], key)).fetchone()
         if row and row["delivered"]:
@@ -252,7 +254,8 @@ class Agent:
         """Check everything that's connected. Called each time something wakes Ulysses."""
         with self.lock:
             result = {}
-            for name, on, work in (("email", self.get("inbox"), self._emails), ("bank", self.get("watch_bank"), self._bank)):
+            for name, on, work in (("email", self.get("inbox"), self._emails), ("bank", self.get("watch_bank"), self._bank),
+                                   ("calendar", self.get("watch_calendar"), self._calendar)):
                 if not on:
                     continue
                 failed = 0
@@ -303,6 +306,28 @@ class Agent:
                                  f"From: {m.get('from')}. Subject: {subject}. Body: {body[:MAX_TEXT]}")
                 event["reason"] = f"an email arrived: “{subject[:120]}”"
             yield event
+
+    def _calendar(self):
+        """Upcoming events from the owner's own calendar. Each is checked again
+        when it changes or a rule is sealed, but never alerts twice for one rule."""
+        feed = self.gw.request("custom_api", "basic.ics", name="calendar").body.decode("utf-8", "replace")
+        tz = ZoneInfo(self.get("timezone", "UTC"))
+        found = ics.upcoming(feed, datetime.fromtimestamp(self.now(), tz), tz)
+        if len(found) > MAX_CALENDAR:
+            print(f"calendar: checking {MAX_CALENDAR} of {len(found)} events", flush=True)
+            found = [e for e in found if not e["repeats"]][:MAX_CALENDAR]
+        rules = "-".join(str(p["id"]) for p in self.pacts("sealed"))
+        for e in found:
+            when = f"{e['start']:%A %d %B %Y}" + (", all day" if e["all_day"] else f", {e['start']:%H:%M} to {e['end']:%H:%M}")
+            event = {"kind": "calendar", "source": "calendar", "id": f"{e['id']}:{rules}", "alert_id": e["id"],
+                     "at": e["start"].timestamp(), "has_time": False, "facts": dict(NO_FACTS),
+                     "reason": f"your calendar has “{e['title'][:120]}” ({e['start']:%a %d %b}"
+                               + ("" if e["all_day"] else f", {e['start']:%H:%M}") + ")",
+                     "text": f"The person's own calendar has this event. Title: {e['title']}. When: {when}. "
+                             + (f"It repeats: {e['repeats']}. " if e["repeats"] else "")
+                             + f"Place: {e['place'] or 'not given'}. Notes: {e['notes'][:1000] or 'none'}"}
+            if not self._seen(event):
+                yield event
 
     def _bank(self):
         rows = self.gw.request("era", "banking/transactions?limit=200").json()["transactions"]

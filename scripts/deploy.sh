@@ -1,5 +1,6 @@
 #!/bin/sh
 # Deploy Ulysses to a Sprite.
+#   Set SPRITE_ORG to your Fly organization first.
 #   ./scripts/deploy.sh                                            the public demo
 #   SPRITE_NAME=ulysses-home MODULE=ulysses.home ./scripts/deploy.sh   a private Ulysses
 #   - copies the code to /home/sprite/ulysses (data lives separately in
