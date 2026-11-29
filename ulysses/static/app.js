@@ -140,7 +140,9 @@ async function load() {
   for (const event of data.events) {
     const button = el("button");
     button.type = "button";
-    button.append(el("span", event.source), el("strong", event.title));
+    button.append(el("span", {
+      Email: "This email arrives", Calendar: "This is in your calendar", Bank: "Your bank shows this",
+    }[event.source]), el("strong", event.title));
     button.addEventListener("click", () => runEvent(event, button));
     const item = el("li");
     item.append(button);
@@ -181,7 +183,7 @@ $("again").addEventListener("click", () => {
   for (const id of ["sealed", "voice-panel", "life-panel", "mail-panel"]) $(id).hidden = true;
   $("rule-panel").hidden = false;
   clearRope();
-  setPhone("idle", "All quiet", "Seal your rules, then let life happen.");
+  setPhone("idle", "All quiet", "Seal your rules, then choose something to happen.");
   $("rules").focus();
 });
 
@@ -271,8 +273,8 @@ async function runEvent(event, button) {
   button.setAttribute("aria-current", "true");
   setPhone("idle", "All quiet", "You haven't told Ulysses anything.");
   knot(event.title, {
-    Email: "An example email arrives.", Calendar: "An example event appears in your calendar.",
-    Bank: "An example payment appears in your bank records.",
+    Email: "Pretend this email just arrived.", Calendar: "Pretend this is now in your calendar.",
+    Bank: "Pretend your bank now shows this payment.",
   }[event.source]);
   const waiting = knot("Checking your rules", "", "wait");
   try {

@@ -18,7 +18,7 @@
   <div class="sky" aria-hidden="true"><i class="moon"></i></div>
   <header class="bar">
     <a class="mark" href="#top" id="top">Ulysses</a>
-    <nav><a href="#yours">Get your own</a><a href="/docs">Docs</a><a class="nav-try" href="#try">Try it</a></nav>
+    <nav><a href="#try">See the demo</a><a href="/docs">Docs</a><a class="nav-try" href="#yours">Get your own</a></nav>
   </header>
 
   <div class="whispers" aria-hidden="true">
@@ -29,8 +29,11 @@
   <div class="pitch">
     <h1>Works for the best version of you.</h1>
     <p>Set your own rules while your mind is clear, and record your voice. Ulysses watches your email, calendar and bank. When you’re about to break a rule, your phone buzzes. <em>It’s you.</em></p>
-    <a class="btn" href="#try">Tie yourself to the mast</a>
-    <small>About a minute. No sign-up.</small>
+    <div class="row">
+      <a class="btn" href="#yours">Get your own</a>
+      <a class="btn ghost" href="#try">See the demo</a>
+    </div>
+    <small>The demo takes about a minute. No sign-up.</small>
   </div>
 
   <svg class="ship" viewBox="0 0 640 560" role="img" aria-label="A ship at night, with Ulysses tied to the mast">
@@ -74,16 +77,26 @@
 </section>
 
 <main>
+  <section class="real" id="real">
+    <h2>Set it up once. Then live your life.</h2>
+    <ol>
+      <li><strong>Set it up</strong><span>You get your own private Ulysses. Choose whether it can watch your email, calendar or bank.</span></li>
+      <li><strong>Set your rules</strong><span>Do it in Telegram, record your voice, then close everything.</span></li>
+      <li><strong>Live your life</strong><span>Say a grocery email includes something you don’t eat. Ulysses notices, and your own voice comes to your phone. <b>You don’t have to open anything or press a button first.</b></span></li>
+    </ol>
+  </section>
+
   <section class="try" id="try">
     <div class="head">
-      <h2>Tie yourself to the mast</h2>
-      <p>Seal your rules, then let life happen. You won’t tell Ulysses that you’re breaking one. It has to work that out.</p>
+      <p class="pretend">This is a demo</p>
+      <h2>See what it would do</h2>
+      <p>We can’t connect to your real life here, so <strong>you choose something to pretend just happened</strong>. The real Ulysses doesn’t need these buttons.</p>
     </div>
 
     <div class="deck">
       <div class="steps">
         <form class="panel" id="rule-panel">
-          <h3>Your rules, for any part of life</h3>
+          <h3>1. Choose some rules</h3>
           <div class="chips" id="chips" role="group" aria-label="Ready-made rules"></div>
           <label for="rules">One rule per line, up to five</label>
           <textarea id="rules" rows="5" maxlength="1300" required></textarea>
@@ -101,7 +114,7 @@
         </article>
 
         <section class="panel" id="voice-panel" hidden>
-          <h3>Record your voice</h3>
+          <h3>2. Record your voice <small>optional</small></h3>
           <p class="hint">What would stop you? Your recording stays in this browser and is never uploaded.</p>
           <div class="row">
             <button class="btn ghost" id="record" type="button">Record my voice</button>
@@ -111,14 +124,14 @@
         </section>
 
         <section class="panel life" id="life-panel" hidden>
-          <h3>Now let life happen</h3>
-          <p class="hint">These events are made up, but every check is real. Some should break a rule, and some shouldn’t.</p>
+          <h3>3. Pretend something happens</h3>
+          <p class="hint">Choose an email, calendar event or payment, as if it just appeared in your life. They’re made up, but Ulysses really checks them. Some should break a rule, and some shouldn’t.</p>
           <ul class="events" id="events"></ul>
           <p class="error" id="event-error" role="alert" hidden></p>
         </section>
 
         <section class="panel mail" id="mail-panel" hidden>
-          <h3>Or send it a real email</h3>
+          <h3>Or try it with a real email</h3>
           <p>Write to Ulysses as if you were a shop, a friend or a stranger. It might be an order, an invitation or a request. <strong>Keep the code in the subject</strong> so it checks the email against your rules.</p>
           <p class="address"><span>To</span><code id="mail-to"></code></p>
           <p class="address"><span>Code</span><code id="mail-code"></code></p>
@@ -137,7 +150,7 @@
             <p class="phone-top" id="phone-top">Your phone</p>
             <div class="face" aria-hidden="true">U</div>
             <p class="caller" id="caller">All quiet</p>
-            <p class="phone-text" id="phone-text" role="status">Seal your rules, then let life happen.</p>
+            <p class="phone-text" id="phone-text" role="status">Seal your rules, then choose something to happen.</p>
             <button class="answer" id="answer" type="button" hidden>Listen</button>
           </div>
         </div>
