@@ -67,12 +67,6 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(rec.requests[-1].full_url,
                          "https://api.sprites.dev/v1/gateway/gemini/abc/v1beta/models")
 
-    def test_status_reports_missing_connectors(self):
-        status = Gateway(opener=Recorder()).status()
-        self.assertTrue(status["gemini"])
-        self.assertTrue(status["telegram"])
-        self.assertFalse(status["era"])
-
     def test_multipart_puts_fields_before_files(self):
         body, ctype = multipart({"attributes": "{}"}, {"file": ("a.txt", b"hi", "text/plain")})
         self.assertIn("multipart/form-data; boundary=", ctype)

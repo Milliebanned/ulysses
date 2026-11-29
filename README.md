@@ -14,6 +14,8 @@ That really happened on November 29, 2026, with a real email sent as a test. Hom
 tied to the mast *before* the Sirens sang. This is the same idea, for any part of life: health, memory,
 habits, time, relationships or money.
 
+**[Try the live demo](https://ulysses-b6w3m.sprites.app)** (about a minute, no sign-up) · **[Read the docs](https://ulysses-b6w3m.sprites.app/docs)**
+
 Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/).
 
 ## How it works
@@ -36,9 +38,11 @@ You can also tell Ulysses what's happening, and it checks that too.
 | Your own calendar (read-only) | Built and covered by automated tests; not yet tested with a real calendar |
 | A timer for checking the calendar and bank | Not built yet. For now, they're checked when email wakes Ulysses, or after it restarts. |
 | A one-command install and private setup page | Updating an existing Ulysses, and the Gemini and Telegram checks, were tested for real. A brand-new install, and setting up email or a calendar through the page, haven't been. |
-| A trusted witness | Not built yet |
+| A trusted witness, and using Box, Pinecone and Apify in the agent | Not built yet |
 
-The public website in this repository is an older demo. It's being replaced to match the agent described here.
+In the **live demo**, you seal rules, then an example email, calendar event or payment arrives. You don't say that you're
+breaking a rule. It scores your rules with the same code as the private agent. The events are made up, but every check is real.
+The phone is on the page, and the demo never sends email or messages anyone.
 
 ## Why it can be trusted
 
@@ -58,7 +62,7 @@ The public website in this repository is an older demo. It's being replaced to m
 - **Checkpoints:** each sealed rule gets a real Sprite checkpoint. If that fails, Ulysses says so.
 - **Service:** Sprites brings the agent back after a crash or cold start, and it checks for anything it missed.
 - **Connectors:** Telegram and calendar (Custom API), AgentMail, Google Gemini and Era.
-  The older website demo also uses Deepgram, Pinecone and Apify.
+  Deepgram made the demo's sample voice.
 
 ## Get your own Ulysses
 
@@ -111,9 +115,10 @@ ulysses/setup.py     checks and turns on each connection
 install.sh           gives one person their own Ulysses
 ulysses/ics.py       reads a calendar feed
 ulysses/gateway.py   connector calls, which refuse common credential headers
-ulysses/engine.py    rule reading and Gemini checks, shared with the older website demo
+ulysses/engine.py    reads rules and scores events; used by both the agent and the demo
 ulysses/db.py        SQLite on the Sprite's disk
-ulysses/server.py    the older website demo
+ulysses/demo.py      the public demo
+ulysses/server.py    the public website
 tests/               run with: python3 -m unittest discover -s tests -t .
 ```
 

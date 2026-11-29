@@ -31,11 +31,6 @@ CREATE TABLE IF NOT EXISTS meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
-CREATE TABLE IF NOT EXISTS sealed_rules (   -- one per visitor session, never updated
-    session   TEXT PRIMARY KEY,
-    rule      TEXT NOT NULL,               -- JSON
-    sealed_at REAL NOT NULL
-);
 CREATE TABLE IF NOT EXISTS usage (          -- on disk, so limits survive a cold start
     bucket TEXT PRIMARY KEY,
     day    TEXT NOT NULL,
@@ -67,31 +62,6 @@ def record_event(conn, kind: str, source: str, payload: dict, external_id: str |
         )
         conn.commit()
         return cur.rowcount == 1
-
-
-def count_events(conn) -> int:
-    with _lock:
-        return conn.execute("SELECT COUNT(*) FROM events").fetchone()[0]
-
-
-def seal_rule(conn, session: str, rule: dict) -> bool:
-    """Seal a session's rule. Returns False if it already has one: there is
-    deliberately no function that edits a sealed rule. Expired ones are deleted."""
-    with _lock:
-        conn.execute("DELETE FROM sealed_rules WHERE sealed_at < ?", (time.time() - RULE_LIFETIME,))
-        cur = conn.execute(
-            "INSERT OR IGNORE INTO sealed_rules (session, rule, sealed_at) VALUES (?, ?, ?)",
-            (session, json.dumps(rule), time.time()),
-        )
-        conn.commit()
-        return cur.rowcount == 1
-
-
-def get_rule(conn, session: str) -> dict | None:
-    with _lock:
-        row = conn.execute("SELECT rule FROM sealed_rules WHERE session = ? AND sealed_at >= ?",
-                           (session, time.time() - RULE_LIFETIME)).fetchone()
-    return json.loads(row["rule"]) if row else None
 
 
 def take(conn, limits: dict[str, int]) -> bool:

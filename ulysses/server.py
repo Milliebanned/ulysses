@@ -1,15 +1,16 @@
-"""Ulysses web service. Runs as a Sprite service on port 8080.
+"""The public website and live demo. It runs on its own Sprite, on port 8080.
 
-The Sprite's URL routes here and wakes the Sprite on each request, so this
-costs nothing while nobody is using it.
+Visitors only ever reach their own rules, the example events and the demo's own
+inbox. Nothing here reads anyone's private email or messages anybody.
 
-Visitors only ever touch their own session and the built-in example events.
-No public route reads the owner's inbox or sends anything to the owner's phone.
+    python3 -m ulysses.server inbox demo@agentmail.to   # use this inbox; prints its private wake-up address
+    python3 -m ulysses.server                           # runs the site
 """
 
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import mimetypes
 import os
@@ -22,25 +23,22 @@ from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import __version__, db, engine
+from . import __version__, db
+from .demo import EVENTS, RULES, Demo, DemoError
 from .gateway import gateway
 
 STATIC = Path(__file__).parent / "static"
-STARTED = time.time()
-CONN = db.connect()
-
+PUBLIC = {"app.css", "app.js", "docs.css", "docs.js"}  # the private setup page isn't served here
+PAGES = {"/": "index.html", "/docs": "docs.html", "/docs/": "docs.html"}
 MAX_BODY = 4096
-MAX_AUDIO = 1_000_000
-AUDIO_TYPES = {"audio/webm", "audio/mp4", "audio/ogg"}
+MAX_SIGNAL = 1_000_000  # an AgentMail signal can include a whole email, which is ignored
+MAIL_EVERY = 10  # seconds between backup inbox checks, however many people are waiting
 # Daily limits that protect the free tiers: (per session, per address, everyone).
-LIMITS = {"rule": (15, 40, 300), "run": (25, 60, 500), "argue": (20, 50, 400),
-          "speak": (15, 30, 150)}
-RUN_SLOTS = threading.BoundedSemaphore(6)
-
-SALT = db.get_meta(CONN, "salt")
-if SALT is None:
-    SALT = secrets.token_hex(16)
-    db.set_meta(CONN, "salt", SALT)
+LIMITS = {"seal": (20, 40, 400), "event": (60, 120, 1500)}
+SLOTS = threading.BoundedSemaphore(8)
+DEMO = Demo(gateway, db.connect())
+last_mail_check = 0.0
+mail_gate = threading.Lock()
 
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
@@ -54,13 +52,27 @@ SECURITY_HEADERS = {
 }
 
 
-class BadRequest(Exception):
-    pass
+def setting(key: str) -> str:
+    value = db.get_meta(DEMO.conn, key)
+    if value is None:
+        value = secrets.token_urlsafe(32)
+        db.set_meta(DEMO.conn, key, value)
+    return value
+
+
+def backup_mail_check() -> None:
+    """Covers a missed signal. Everyone waiting shares one check every few seconds."""
+    global last_mail_check
+    with mail_gate:
+        if time.time() - last_mail_check < MAIL_EVERY:
+            return
+        last_mail_check = time.time()
+    DEMO.check_mail(signal=False)
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = f"Ulysses/{__version__}"
-    timeout = 120
+    server_version = "Ulysses"
+    timeout = 60
     new_session: str | None = None
 
     # ---- helpers ----------------------------------------------------------
@@ -83,11 +95,9 @@ class Handler(BaseHTTPRequestHandler):
     def _json(self, status: int, payload) -> None:
         self._bytes(status, json.dumps(payload).encode(), "application/json")
 
-    def _file(self, path: Path) -> None:
-        if not path.is_file():
-            return self._json(404, {"error": "not found"})
-        ctype = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-        self._bytes(200, path.read_bytes(), ctype, "no-cache")
+    def _file(self, name: str) -> None:
+        ctype = mimetypes.guess_type(name)[0] or "application/octet-stream"
+        self._bytes(200, (STATIC / name).read_bytes(), ctype, "no-cache")
 
     def _session(self) -> str | None:
         try:
@@ -96,192 +106,135 @@ class Handler(BaseHTTPRequestHandler):
             return None
         return morsel.value if morsel and re.fullmatch(r"[0-9a-f]{32}", morsel.value) else None
 
-    def _body(self) -> dict:
-        # Requiring JSON means another site can't post here with a plain form.
-        if self.headers.get_content_type() != "application/json":
-            raise BadRequest("send JSON")
+    def _read(self, limit: int) -> bytes:
         try:
             size = int(self.headers.get("Content-Length", "0"))
-            if not 0 < size <= MAX_BODY:
-                raise BadRequest("request is empty or too large")
-            data = json.loads(self.rfile.read(size))
         except ValueError:
-            raise BadRequest("that isn't valid JSON") from None
-        if not isinstance(data, dict):
-            raise BadRequest("send a JSON object")
-        return data
+            size = -1
+        if not 0 <= size <= limit:
+            self.close_connection = True
+            raise DemoError("That request is too large.")
+        return self.rfile.read(size)
 
-    def _allow(self, action: str, session: str | None) -> bool:
+    def _allow(self, action: str) -> None:
         per_session, per_address, everyone = LIMITS[action]
         limits = {f"{action}:all": everyone}
-        if session:  # first-time visitors have no session, so they must not share one limit
+        session, address = self._session(), self.headers.get("Fly-Client-IP")
+        if session:
             limits[f"{action}:s:{session}"] = per_session
-        address = self.headers.get("Fly-Client-IP")
         if address:  # only a salted hash of the address is kept, for one day
-            digest = hashlib.sha256((SALT + address).encode()).hexdigest()[:16]
+            digest = hashlib.sha256((setting("salt") + address).encode()).hexdigest()[:16]
             limits[f"{action}:a:{digest}"] = per_address
-        if db.take(CONN, limits):
-            return True
-        self._json(429, {"error": "That's today's limit for this demo, which runs on free tiers. "
-                                  "Please come back tomorrow."})
-        return False
+        if not db.take(DEMO.conn, limits):
+            raise DemoError("That's today's limit for this demo, which runs on free services. "
+                            "Please come back tomorrow.")
 
-    def log_message(self, fmt, *args):  # one line per request to the service log
-        sys.stderr.write("%s\n" % (fmt % args))
+    def log_message(self, fmt, *args):
+        # The wake-up address is secret, so only log the first part of a path.
+        sys.stderr.write(f"{self.command} /{self.path.split('?')[0].lstrip('/').split('/')[0][:12]}\n")
 
     # ---- routes -----------------------------------------------------------
     def do_GET(self):
         route = self.path.split("?", 1)[0]
+        if route in PAGES:
+            return self._file(PAGES[route])
+        if route.startswith("/static/") and route[len("/static/"):] in PUBLIC:
+            return self._file(route[len("/static/"):])
         if route == "/health":
-            return self._json(200, {"ok": True, "version": __version__,
-                                    "uptime_s": round(time.time() - STARTED, 1),
-                                    "events": db.count_events(CONN)})
-        if route == "/api/status":
+            return self._json(200, {"ok": True, "version": __version__})
+        if route == "/api/demo":
+            return self._json(200, {"rules": RULES, "events": [
+                {"id": k, "source": source, "title": title} for k, (source, title, _) in EVENTS.items()]})
+        if route == "/api/mail":
             try:
-                connectors = gateway.status()
-            except Exception as e:  # gateway unreachable (e.g. not inside a Sprite)
-                print(f"status failed: {e}", flush=True)
-                return self._json(503, {"error": "The connector gateway can't be reached."})
-            return self._json(200, {"connectors": connectors})
-        if route == "/api/sirens":
-            return self._json(200, {"sirens": engine.SIRENS, "examples": engine.EXAMPLES})
-        if route == "/api/sample-voice":
-            try:
-                return self._bytes(200, engine.sample_voice(gateway), "audio/mpeg", "public, max-age=86400")
+                status = DEMO.mail_status(self._session())
+                if status["result"] is None and self.path.endswith("?backup"):
+                    backup_mail_check()
+                    status = DEMO.mail_status(self._session())
+                return self._json(200, status)
+            except DemoError as e:
+                return self._json(409, {"error": str(e)})
             except Exception as e:
-                print(f"sample voice failed: {e}", flush=True)
+                print(f"mail check failed: {type(e).__name__}", flush=True)
+                return self._json(503, {"error": "The inbox can't be checked right now."})
+        if route == "/api/voice":
+            try:
+                return self._bytes(200, DEMO.sample_voice(), "audio/mpeg", "public, max-age=86400")
+            except Exception as e:
+                print(f"voice failed: {type(e).__name__}", flush=True)
                 return self._json(503, {"error": "The sample voice isn't available right now."})
-        if route in ("/", "/index.html"):
-            return self._file(STATIC / "index.html")
-        if route in ("/docs", "/docs/"):
-            return self._file(STATIC / "docs.html")
-        if route.startswith("/static/"):
-            target = (STATIC / route[len("/static/"):]).resolve()
-            if STATIC.resolve() in target.parents:
-                return self._file(target)
-        return self._json(404, {"error": "not found"})
+        self._json(404, {"error": "not found"})
 
     def do_POST(self):
-        if self.path == "/api/transcribe":
-            return self._transcribe()
-        routes = {"/api/seal": self._seal, "/api/run": self._run, "/api/argue": self._argue}
-        handler = routes.get(self.path)
-        if handler is None:
-            return self._json(404, {"error": "not found"})
         try:
-            handler(self._body())
-        except BadRequest as e:
-            self.close_connection = True
+            if self.path.startswith("/bell/"):
+                return self._bell()
+            handler = {"/api/seal": self._seal, "/api/event": self._event}.get(self.path)
+            if handler is None:
+                self.close_connection = True
+                return self._json(404, {"error": "not found"})
+            # Requiring JSON means another site can't post here with a plain form.
+            if self.headers.get_content_type() != "application/json":
+                self.close_connection = True
+                raise DemoError("That request wasn't valid.")
+            try:
+                body = json.loads(self._read(MAX_BODY))
+            except ValueError:
+                raise DemoError("That request wasn't valid.") from None
+            if not isinstance(body, dict):
+                raise DemoError("That request wasn't valid.")
+            handler(body)
+        except DemoError as e:
             self._json(400, {"error": str(e)})
 
     def _seal(self, body: dict):
-        """Each seal starts a new session. Anything already sealed never changes."""
-        sentence = body.get("sentence")
-        if not isinstance(sentence, str):
-            raise BadRequest("write a note first")
-        if not self._allow("rule", self._session()):
-            return
-        try:
-            rule = engine.parse_promise(gateway, sentence)
-        except engine.RuleError as e:
-            return self._json(422, {"error": str(e)})
-        session = secrets.token_hex(16)
-        db.seal_rule(CONN, session, rule)
-        self.new_session = session
-        self._json(200, {"rule": rule, "fingerprint": engine.fingerprint(rule)})
+        self._allow("seal")
+        sealed = DEMO.seal(body.get("rules"))
+        self.new_session = sealed.pop("session")
+        self._json(200, sealed)
 
-    def _sealed(self) -> tuple[str, dict] | tuple[None, None]:
-        session = self._session()
-        rule = db.get_rule(CONN, session) if session else None
-        if rule is None:
-            self._json(409, {"error": "Seal a note first."})
-            return None, None
-        return session, rule
-
-    def _run(self, body: dict):
-        session, rule = self._sealed()
-        if rule is None:
-            return
-        moment = body.get("moment")
-        if rule["kind"] == "note" and (not isinstance(moment, str) or not 3 <= len(moment.strip()) <= 400):
-            raise BadRequest("Describe the moment in 3 to 400 characters.")
-        if not RUN_SLOTS.acquire(blocking=False):
-            return self._json(503, {"error": "Several people are testing Ulysses. Try again in a few seconds."})
+    def _event(self, body: dict):
+        event = body.get("event")
+        if not isinstance(event, str):
+            raise DemoError("Choose one of the events.")
+        DEMO.find(self._session())
+        self._allow("event")
+        if not SLOTS.acquire(blocking=False):
+            return self._json(503, {"error": "Lots of people are trying this. Please try again in a few seconds."})
         try:
-            if not self._allow("run", session):
-                return
-            self.send_response(200)
-            self.send_header("Content-Type", "application/x-ndjson")
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("X-Accel-Buffering", "no")
-            self.end_headers()
-            self.close_connection = True
-            steps = (engine.run_moment(gateway, rule, moment.strip()) if rule["kind"] == "note"
-                     else engine.run_siren(gateway, CONN, rule))
-            for item in steps:
-                self.wfile.write(json.dumps(item).encode() + b"\n")
-                self.wfile.flush()
-        except (BrokenPipeError, ConnectionResetError):
-            pass  # the visitor left
+            result = DEMO.example(self._session(), event)
+        except DemoError:
+            raise
+        except Exception as e:
+            print(f"event check failed: {type(e).__name__}", flush=True)
+            return self._json(503, {"error": "Ulysses couldn't check this, so it can't say whether your rules are safe. "
+                                             "Please try again."})
         finally:
-            RUN_SLOTS.release()
+            SLOTS.release()
+        self._json(200, result)
 
-    def _transcribe(self):
-        """Turn a short recording into text. The audio isn't saved here. These
-        content types make browsers block other sites from posting audio."""
-        ctype = self.headers.get_content_type()
+    def _bell(self):
+        """New email arrived. What the signal says is ignored, and the inbox is read instead."""
+        self._read(MAX_SIGNAL)
+        given = self.path[len("/bell/"):].encode()
+        if not hmac.compare_digest(given, setting("bell_secret").encode()):
+            return self._json(404, {"error": "not found"})
         try:
-            size = int(self.headers.get("Content-Length", "0"))
-        except ValueError:
-            size = 0
-        if ctype not in AUDIO_TYPES or not 0 < size <= MAX_AUDIO:
-            self.close_connection = True
-            return self._json(400, {"error": "Please record up to 15 seconds of audio."})
-        audio = self.rfile.read(size)
-        if not self._allow("speak", self._session()):
-            return
-        try:
-            text = engine.transcribe(gateway, audio, ctype)
-        except Exception as e:
-            print(f"transcribe failed: {type(e).__name__}", flush=True)
-            return self._json(503, {"error": "Speech isn't available right now. Please type instead."})
-        self._json(200, {"text": text[:240]})
-
-    def _argue(self, body: dict):
-        text = body.get("text")
-        if not isinstance(text, str) or not 1 <= len(text.strip()) <= 500:
-            raise BadRequest("write an argument, up to 500 characters")
-        session, rule = self._sealed()
-        if rule is None or not self._allow("argue", session):
-            return
-        before = engine.fingerprint(rule)
-        try:
-            tactics = engine.weigh_argument(gateway, text.strip())
-        except Exception as e:
-            print(f"argue failed: {e}", flush=True)
-            tactics = None
-        # Read the rule from disk again instead of assuming it's the same.
-        current = db.get_rule(CONN, session)
-        if current is None:  # it expired while Gemini was answering
-            return self._json(409, {"error": "Your notes have expired. Seal them again."})
-        after = engine.fingerprint(current)
-        self._json(200, {"tactics": tactics, "before": before, "after": after, "held": before == after})
+            DEMO.check_mail(signal=True)
+        except Exception as e:  # AgentMail sends the signal again after an error
+            print(f"bell failed: {type(e).__name__}", flush=True)
+            return self._json(503, {"ok": False})
+        self._json(200, {"ok": True})
 
 
 def main() -> None:
+    if sys.argv[1:2] == ["inbox"] and len(sys.argv) == 3:
+        db.set_meta(DEMO.conn, "demo_inbox", sys.argv[2])
+        print(f"/bell/{setting('bell_secret')}")
+        return
     port = int(os.environ.get("PORT", "8080"))
-    threading.Thread(target=_warm_up, daemon=True).start()
-    httpd = ThreadingHTTPServer(("0.0.0.0", port), Handler)
-    print(f"Ulysses {__version__} listening on :{port}", flush=True)
-    httpd.serve_forever()
-
-
-def _warm_up() -> None:
-    try:
-        engine.seed_scam_patterns(gateway)
-    except Exception as e:
-        print(f"could not seed scam patterns: {e}", flush=True)
-    engine.refresh_web_reports(gateway, CONN)
+    print(f"Ulysses {__version__} (public) listening on :{port}", flush=True)
+    ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()
 
 
 if __name__ == "__main__":

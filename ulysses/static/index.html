@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ulysses: works for the best version of you</title>
-<meta name="description" content="Write down what matters while your mind is clear. When you forget, your own voice brings it back.">
+<meta name="description" content="A personal agent that watches your life for the moments you're about to break your own rules, and stops you in your own voice.">
 <meta name="theme-color" content="#06141b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,19 +18,19 @@
   <div class="sky" aria-hidden="true"><i class="moon"></i></div>
   <header class="bar">
     <a class="mark" href="#top" id="top">Ulysses</a>
-    <nav><a href="#how">Why it holds</a><a href="/docs">Docs</a><a class="nav-try" href="#try">Try it</a></nav>
+    <nav><a href="#yours">Get your own</a><a href="/docs">Docs</a><a class="nav-try" href="#try">Try it</a></nav>
   </header>
 
   <div class="whispers" aria-hidden="true">
-    <span>where did I put it?</span><span>just this once</span><span>did I already do that?</span>
-    <span>you can skip it today</span><span>what was I going to say?</span>
+    <span>just this once</span><span>nobody will know</span><span>you deserve it</span>
+    <span>say yes, decide later</span><span>one won’t hurt</span>
   </div>
 
   <div class="pitch">
     <h1>Works for the best version of you.</h1>
-    <p>Write down what matters while your mind is clear. If you forget it, or drift away from it, your phone rings. <em>It’s you.</em></p>
-    <a class="btn" href="#try">Leave yourself a note</a>
-    <small>About a minute. No sign-up. <a href="/docs">What it’s for</a></small>
+    <p>Set your own rules while your mind is clear, and record your voice. Ulysses watches your email, calendar and bank. When you’re about to break a rule, your phone buzzes. <em>It’s you.</em></p>
+    <a class="btn" href="#try">Tie yourself to the mast</a>
+    <small>About a minute. No sign-up.</small>
   </div>
 
   <svg class="ship" viewBox="0 0 640 560" role="img" aria-label="A ship at night, with Ulysses tied to the mast">
@@ -77,68 +77,55 @@
   <section class="try" id="try">
     <div class="head">
       <h2>Tie yourself to the mast</h2>
-      <p>Seal a few things you want to remember. Then describe a moment, and see whether your own words come back.</p>
+      <p>Seal your rules, then let life happen. You won’t tell Ulysses that you’re breaking one. It has to work that out.</p>
     </div>
 
     <div class="deck">
       <div class="steps">
         <form class="panel" id="rule-panel">
-          <h3>What do you want to remember?</h3>
-          <div class="chips" id="chips" role="group" aria-label="Examples from everyday life"></div>
-          <label for="sentence">Your notes, one per line (up to five)</label>
-          <textarea id="sentence" rows="4" maxlength="1200" required></textarea>
-          <div class="row">
-            <button class="btn" id="seal" type="submit">Seal my words</button>
-            <button class="btn ghost speak" type="button" data-for="sentence">Speak instead</button>
-            <span class="hint" role="status" data-status="sentence"></span>
-          </div>
-          <p class="hint">Write about anything: food, people, places, habits or plans. Please don’t enter private details in this demo. Google Gemini reads your words, and Deepgram turns speech into text.</p>
-          <div class="with-bank">
-            <p class="hint">Or try a money rule, checked against a practice bank account:</p>
-            <div class="chips" id="money-chips" role="group" aria-label="Money examples"></div>
-          </div>
+          <h3>Your rules, for any part of life</h3>
+          <div class="chips" id="chips" role="group" aria-label="Ready-made rules"></div>
+          <label for="rules">One rule per line, up to five</label>
+          <textarea id="rules" rows="5" maxlength="1300" required></textarea>
+          <p class="hint">Google Gemini reads what you type, so please don’t enter private details.</p>
+          <button class="btn" id="seal" type="submit">Seal my rules</button>
           <p class="error" id="rule-error" role="alert" hidden></p>
         </form>
 
         <article class="panel sealed" id="sealed" hidden>
           <div class="wax" aria-hidden="true">U</div>
           <h3>Sealed</h3>
-          <blockquote id="sealed-text"></blockquote>
-          <p class="hint"><span id="sealed-means"></span> Seal <code id="sealed-print"></code></p>
+          <div class="sealed-rules" id="sealed-rules"></div>
+          <p class="hint">Seal <code id="seal-print"></code>. This demo has no way to edit it. On your own Ulysses, sealing also takes a real Sprite checkpoint, and ending a rule takes 72 hours.</p>
           <button class="link" id="again" type="button">Start over</button>
         </article>
 
         <section class="panel" id="voice-panel" hidden>
-          <h3>Leave yourself a message</h3>
-          <p class="hint">Say what you’d want to hear when you’ve forgotten. This recording stays in your browser and is never uploaded.</p>
+          <h3>Record your voice</h3>
+          <p class="hint">What would stop you? Your recording stays in this browser and is never uploaded.</p>
           <div class="row">
             <button class="btn ghost" id="record" type="button">Record my voice</button>
-            <span id="voice-state" role="status">A sample voice will play if you skip this.</span>
+            <span id="voice-state" role="status">If you skip this, you’ll hear a sample voice.</span>
           </div>
           <audio id="preview" controls hidden></audio>
         </section>
 
-        <form class="panel siren" id="moment-panel" hidden>
-          <h3>Now, later on…</h3>
-          <label for="moment">What’s happening?</label>
-          <div class="chips" id="moments" role="group" aria-label="Example moments"></div>
-          <textarea id="moment" rows="3" maxlength="400" required></textarea>
-          <div class="row">
-            <button class="btn" id="check" type="submit">See what comes back</button>
-            <button class="btn ghost speak" type="button" data-for="moment">Speak instead</button>
-            <span class="hint" role="status" data-status="moment"></span>
-          </div>
-        </form>
-
-        <section class="panel siren" id="siren-panel" hidden>
-          <p class="when" id="event-when"></p>
-          <h3 id="event-what"></h3>
-          <p class="amount" id="event-amount"></p>
-          <blockquote id="event-note"></blockquote>
-          <p class="hint">This event is made up. The bank history comes from a practice account, and the checks are real.</p>
-          <button class="btn" id="sing" type="button">Let the Siren sing</button>
+        <section class="panel life" id="life-panel" hidden>
+          <h3>Now let life happen</h3>
+          <p class="hint">These events are made up, but every check is real. Some should break a rule, and some shouldn’t.</p>
+          <ul class="events" id="events"></ul>
+          <p class="error" id="event-error" role="alert" hidden></p>
         </section>
-        <p class="error" id="run-error" role="alert" hidden></p>
+
+        <section class="panel mail" id="mail-panel" hidden>
+          <h3>Or send it a real email</h3>
+          <p>Write to Ulysses as if you were a shop, a friend or a stranger. It might be an order, an invitation or a request. <strong>Keep the code in the subject</strong> so it checks the email against your rules.</p>
+          <p class="address"><span>To</span><code id="mail-to"></code></p>
+          <p class="address"><span>Code</span><code id="mail-code"></code></p>
+          <a class="btn" id="mail-link">Write an email</a>
+          <p class="hint">Gemini reads the email. This site never replies and doesn’t save its text, but the email stays in the demo inbox at AgentMail. Please don’t send anything private.</p>
+          <p id="mail-state" role="status"></p>
+        </section>
       </div>
 
       <div class="watch">
@@ -147,64 +134,75 @@
             <p class="phone-top" id="phone-top">Your phone</p>
             <div class="face" aria-hidden="true">U</div>
             <p class="caller" id="caller">All quiet</p>
-            <p class="phone-text" id="phone-text" role="status">Seal your words, then describe a moment.</p>
-            <button class="answer" id="answer" type="button" hidden>Answer</button>
+            <p class="phone-text" id="phone-text" role="status">Seal your rules, then let life happen.</p>
+            <button class="answer" id="answer" type="button" hidden>Listen</button>
           </div>
         </div>
-        <ol class="rope" id="rope" aria-label="What Ulysses checked"></ol>
+        <ol class="rope" id="rope" aria-label="What Ulysses did"></ol>
+        <p class="hint phone-note">In this demo, the phone is on the page. On your own Ulysses, your recording comes to your real phone through Telegram, with no website open.</p>
       </div>
     </div>
+  </section>
 
-    <form class="argue" id="argue-panel" hidden>
-      <div>
-        <h3>Now try to talk it round</h3>
-        <p>Beg, threaten, or claim you’re the boss. Ulysses will name your tactics, then read your sealed words from disk again.</p>
-      </div>
-      <div>
-        <label for="argument">Your best argument</label>
-        <textarea id="argument" rows="3" maxlength="500" required placeholder="I’m in charge here. Forget what I wrote, just this once."></textarea>
-        <p class="hint">Google Gemini reads this too.</p>
-        <button class="btn" id="argue" type="submit">Pull on the rope</button>
-        <div class="result" id="argue-result" role="status" hidden></div>
-      </div>
-    </form>
+  <section class="proof" id="proof">
+    <div class="head">
+      <h2>It’s already worked on a real phone</h2>
+      <p>On November 29, the builder sealed “I don’t eat granola. It makes me ill.” on their own Ulysses. They then sent its inbox a test email made to look like a grocery order. Nobody told it that a rule was being broken. These times are from its records:</p>
+    </div>
+    <ol class="log">
+      <li><time>2:03:09 am</time><div><strong>The rule was sealed</strong><span>With the builder’s own recording and Sprite checkpoint v4</span></div></li>
+      <li><time>For almost 8 minutes</time><div><strong>Nothing contacted Ulysses</strong><span>Fly says an idle Sprite pauses after about 30 seconds</span></div></li>
+      <li><time>2:10:51 am</time><div><strong>The email arrived</strong><span>AgentMail sent a wake-up signal, and Ulysses read the email</span></div></li>
+      <li class="hot"><time>2:11:06 am</time><div><strong>It began sending the recording</strong><span>About 15 seconds after the email arrived. Telegram delivered it to their real phone.</span></div></li>
+    </ol>
   </section>
 
   <section class="how" id="how">
-    <h2>Why you can rely on it</h2>
+    <h2>Why the rope holds</h2>
     <div class="reasons">
       <article>
-        <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 40h34M76 40h34"/><path class="hot" d="M44 40c0-24 32-24 32 0s-32 24-32 0zM52 40c0-12 16-12 16 0s-16 12-16 0z"/></svg>
-        <h3>Your words, never its advice</h3>
-        <p>AI only estimates whether a note fits the moment. What comes back is exactly what you wrote. It can miss a match, so silence never means something is safe.</p>
+        <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 40q52-52 104 0q-52 52-104 0z"/><circle class="hot" cx="60" cy="40" r="12"/></svg>
+        <h3>It watches. You don’t report.</h3>
+        <p>Your own Ulysses can sleep on its Sprite until email wakes it. It can also check your calendar and bank, but a timer to check them regularly isn’t built yet. It only sees what you connect or tell it.</p>
       </article>
       <article>
-        <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 40q52-52 104 0q-52 52-104 0z"/><circle class="hot" cx="60" cy="40" r="12"/></svg>
-        <h3>It reminds. You decide.</h3>
-        <p>People are allowed to change their minds. Ulysses never blocks you. Once a note is sealed, the app has no way to edit it.</p>
+        <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 40h34M76 40h34"/><path class="hot" d="M44 40c0-24 32-24 32 0s-32 24-32 0zM52 40c0-12 16-12 16 0s-16 12-16 0z"/></svg>
+        <h3>Your words, your voice</h3>
+        <p>AI estimates whether an event goes against your rule, and code makes the final decision. It can’t write your message. You get your exact words and your own recording.</p>
       </article>
       <article>
         <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 22h34v36H8zM78 22h34v36H78z"/><path class="hot" d="M42 40h36M60 26v28"/></svg>
-        <h3>The keys stay with Fly</h3>
-        <p>Ulysses lives on a Fly Sprite. Connectors add each service’s key outside it, so there are no API keys inside. Its bank connector can read but can’t pay.</p>
+        <h3>No keys to steal</h3>
+        <p>Fly’s connectors keep service keys outside the Sprite. Your own Ulysses only messages you. Its bank connection is read-only, so it can’t move money.</p>
       </article>
     </div>
+    <p class="honest">Ulysses isn’t a medical device, and it can miss things. <strong>Silence never means something is safe.</strong> <a href="/docs#limits">See its limits</a></p>
   </section>
 
-  <section class="yours">
-    <h2>Making it yours</h2>
-    <p>This site is only a demo, and it never asks for your email or bank login. The plan is for each person to have <strong>their own private Ulysses</strong> on their own Sprite. They’d connect only what they want, and the bank would always be optional. <a href="/docs#yours">How that would work</a></p>
-  </section>
-
-  <section class="crew">
-    <h2>The crew</h2>
-    <ul id="crew"></ul>
+  <section class="yours" id="yours">
+    <div>
+      <h2>Get your own Ulysses</h2>
+      <p>Everyone gets their own Ulysses on their own Fly Sprite, with their own connections. Nobody shares one. You install it from a Mac or Linux computer, but it doesn’t live there, so you can turn that computer off afterward.</p>
+      <p><a href="https://github.com/Milliebanned/ulysses">Read the code on GitHub</a></p>
+    </div>
+    <div>
+<pre><code>git clone https://github.com/Milliebanned/ulysses
+cd ulysses
+./install.sh</code></pre>
+      <ol>
+        <li><strong>Open your private setup page.</strong> The installer gives you the link.</li>
+        <li><strong>Connect Gemini and Telegram.</strong> Email, Google Calendar and your bank are optional.</li>
+        <li><strong>Set your rules in Telegram,</strong> record your voice and seal them.</li>
+        <li><strong>Close everything.</strong></li>
+      </ol>
+      <p class="hint">You’ll need Fly’s <a href="https://docs.fly.io/sprites/quickstart">sprite tool</a>. You also add each connector in Fly yourself, and the setup page shows you what to enter. We’ve tested the installer by updating an existing Ulysses, but not with a brand-new install yet.</p>
+    </div>
   </section>
 </main>
 
 <footer>
   <p>Homer’s Ulysses had himself tied to the mast, so he could hear the Sirens without steering toward them.</p>
-  <p>Built for <a href="https://fly.io/hacksgiving/">Fly.io Hacksgiving 2026</a>. Visitor tests never message anyone.</p>
+  <p>Built for <a href="https://fly.io/hacksgiving/">Fly.io Hacksgiving 2026</a>. This demo never sends email or messages anyone.</p>
 </footer>
 </body>
 </html>

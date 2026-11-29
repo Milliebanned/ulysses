@@ -1,20 +1,20 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
-const money = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 });
 const percent = (n) => Math.round(n * 100) + "%";
+const THRESHOLD = 0.7; // the same as REMIND_AT in engine.py
 
-let sirens = {};
-let examples = [];
-let sealedRule = null;
-let reminder = "";         // the visitor's own words, shown during the call
+let sealed = null;         // { rules, fingerprint }
+let words = "";            // the rule shown on the phone
 let voiceUrl = null;       // the visitor's own recording, kept only in this tab
 let recorder = null;
 let ringTimer = null;
+let mailTimer = null;
+let busy = false;
 let audioContext = null;
 const player = new Audio();
 
-// Text from services is always added as text, never as HTML.
+// Text is always added as text, never as HTML.
 function el(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -27,22 +27,22 @@ function showError(id, message) {
   $(id).hidden = !message;
 }
 
-async function post(path, body) {
+async function request(path, body) {
   let response;
   try {
-    response = await fetch(path, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+    response = await fetch(path, body && {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     });
   } catch {
     throw new Error("Can't reach Ulysses. Check your connection and try again.");
   }
+  const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const data = await response.json().catch(() => ({}));
-    throw new Error(data.error || "Something went wrong. Please try again.");
+    const error = new Error(data.error || "Something went wrong. Please try again.");
+    error.status = response.status;
+    throw error;
   }
-  return response;
+  return data;
 }
 
 /* ---- the phone ---- */
@@ -53,7 +53,7 @@ function setPhone(state, caller, text, top = "Your phone") {
   $("caller").textContent = caller;
   $("phone-text").textContent = text;
   $("answer").hidden = state !== "ringing" && state !== "ended";
-  $("answer").textContent = state === "ended" ? "Play again" : "Answer";
+  $("answer").textContent = state === "ended" ? "Play again" : "Listen";
 }
 
 function beep() {
@@ -77,89 +77,78 @@ function stopPhone() {
   player.pause();
 }
 
-function ring() {
-  setPhone("ringing", "You", voiceUrl ? "From when your mind was clear" : "Using a sample voice", "Incoming call");
+// Created on a click, because browsers block sound until the visitor does something.
+function allowSound() {
+  const AudioApi = window.AudioContext || window.webkitAudioContext;
+  if (!AudioApi) return;
+  audioContext = audioContext || new AudioApi();
+  audioContext.resume().catch(() => {});
+}
+
+function buzz() {
+  setPhone("ringing", "You", voiceUrl ? "From when your mind was clear" : "A sample voice, standing in for yours", "New voice message");
   beep();
   ringTimer = setInterval(beep, 1800);
 }
 
-async function answer() {
+$("answer").addEventListener("click", async () => {
   stopPhone();
-  player.src = voiceUrl || "/api/sample-voice";
-  setPhone("playing", "You", `“${reminder}”`, voiceUrl ? "Your own voice" : "Sample voice");
+  player.src = voiceUrl || "/api/voice";
+  setPhone("playing", "You", `“${words}”`, voiceUrl ? "Your own voice" : "Sample voice");
   try {
     await player.play();
   } catch {
-    setPhone("ended", "You", `The message couldn't play. You wrote: “${reminder}”`);
+    setPhone("ended", "You", `“${words}” The recording couldn't play.`);
   }
+});
+
+player.addEventListener("ended", () => setPhone("ended", "You", `“${words}”`));
+
+/* ---- 1. seal rules ---- */
+
+const lines = () => $("rules").value.split("\n").map((line) => line.trim()).filter(Boolean);
+
+function markChips() {
+  const chosen = lines();
+  for (const chip of $("chips").children) chip.setAttribute("aria-pressed", String(chosen.includes(chip.textContent)));
 }
 
-player.addEventListener("ended", () => setPhone("ended", "You", `“${reminder}”`, "Call ended"));
-$("answer").addEventListener("click", answer);
-
-/* ---- 1. write and seal your words ---- */
-
-function press(container, button) {
-  for (const id of container) for (const chip of $(id).children) chip.setAttribute("aria-pressed", String(chip === button));
-}
-
-function addChip(container, text, onClick) {
-  const chip = el("button", text);
-  chip.type = "button";
-  chip.setAttribute("aria-pressed", "false");
-  chip.addEventListener("click", () => onClick(chip));
-  $(container).append(chip);
-  return chip;
-}
-
-function fill(chip, text) {
-  press(["chips", "money-chips"], chip);
-  $("sentence").value = text;
-  showError("rule-error");
-}
-
-async function loadExamples() {
+async function load() {
+  let data;
   try {
-    const response = await fetch("/api/sirens");
-    if (!response.ok) throw new Error();
-    ({ sirens, examples } = await response.json());
+    data = await request("/api/demo");
   } catch {
     $("seal").disabled = true;
     showError("rule-error", "Ulysses didn't load. Please refresh the page.");
     return;
   }
-  const chips = examples.map((example) =>
-    addChip("chips", example.name, (chip) => fill(chip, example.notes.join("\n"))));
-  for (const [kind, name] of [["night_spend", "Late-night spending"], ["missed_bills", "Missed bills"], ["new_payee", "Paying someone new"]]) {
-    addChip("money-chips", name, (chip) => fill(chip, sirens[kind].rule));
+  for (const rule of data.rules) {
+    const chip = el("button", rule);
+    chip.type = "button";
+    chip.addEventListener("click", () => {
+      const now = lines();
+      if (!now.includes(rule) && now.length >= 5) {
+        showError("rule-error", "That's five rules. Remove one to add another.");
+        return;
+      }
+      showError("rule-error");
+      $("rules").value = (now.includes(rule) ? now.filter((line) => line !== rule) : [...now, rule]).join("\n");
+      markChips();
+    });
+    $("chips").append(chip);
   }
-  fill(chips[0], examples[0].notes.join("\n"));
-}
-
-function explain(rule) {
-  const n = rule.limit;
-  return {
-    note: "These exact words will come back when they fit the moment.",
-    new_payee: `Ulysses understood: step in above ${money(n)} to someone new.`,
-    night_spend: `Ulysses understood: step in above ${money(n)} between midnight and 5 a.m.`,
-    betting: `Ulysses understood: step in after more than ${n} betting deposits a week.`,
-    missed_bills: `Ulysses understood: step in at ${n} missed bills.`,
-    big_decision: `Ulysses understood: step in on any decision above ${money(n)}.`,
-  }[rule.kind];
-}
-
-function showMoments(notes) {
-  const example = examples.find((item) => item.notes.join("\n") === notes.join("\n"));
-  $("moments").replaceChildren();
-  $("moments").hidden = !example;
-  $("moment").value = "";
-  $("moment").placeholder = "Describe a moment when one of your notes should come back. Then try one when none should.";
-  if (!example) return;
-  const chips = example.moments.map((text) => addChip("moments", text, (chip) => {
-    press(["moments"], chip);
-    $("moment").value = text;
-  }));
-  chips[0].click();
+  for (const event of data.events) {
+    const button = el("button");
+    button.type = "button";
+    button.append(el("span", event.source), el("strong", event.title));
+    button.addEventListener("click", () => runEvent(event, button));
+    const item = el("li");
+    item.append(button);
+    $("events").append(item);
+  }
+  $("rules").value = data.rules.slice(0, 4).join("\n");
+  $("rules").addEventListener("input", markChips);
+  markChips();
 }
 
 $("rule-panel").addEventListener("submit", async (submit) => {
@@ -168,46 +157,32 @@ $("rule-panel").addEventListener("submit", async (submit) => {
   $("seal").disabled = true;
   $("seal").textContent = "Sealing…";
   try {
-    const data = await (await post("/api/seal", { sentence: $("sentence").value })).json();
-    sealedRule = data.rule;
-    const isNote = sealedRule.kind === "note";
-    $("sealed-text").replaceChildren(...(isNote ? sealedRule.notes : [sealedRule.sentence]).map((line) => el("span", line)));
-    $("sealed-means").textContent = explain(sealedRule);
-    $("sealed-print").textContent = data.fingerprint.slice(0, 12);
-    if (isNote) {
-      showMoments(sealedRule.notes);
-    } else {
-      const siren = sirens[sealedRule.kind];
-      $("event-when").textContent = `${siren.name} · example event · ${siren.event.when}`;
-      $("event-what").textContent = siren.event.what;
-      $("event-amount").textContent = money(siren.event.amount);
-      $("event-note").textContent = siren.event.note;
-    }
+    sealed = await request("/api/seal", { rules: lines() });
+    $("sealed-rules").replaceChildren(...sealed.rules.map((rule) => el("p", rule)));
+    $("seal-print").textContent = sealed.fingerprint.slice(0, 12);
     $("rule-panel").hidden = true;
-    for (const id of ["sealed", "voice-panel"]) $(id).hidden = false;
-    $("moment-panel").hidden = !isNote;
-    $("siren-panel").hidden = isNote;
-    setPhone("idle", "All quiet", "Your words are sealed.");
+    for (const id of ["sealed", "voice-panel", "life-panel"]) $(id).hidden = false;
+    setPhone("idle", "All quiet", "Your rules are sealed.");
     $("record").focus({ preventScroll: true });
+    startMail();
   } catch (error) {
     showError("rule-error", error.message);
   } finally {
     $("seal").disabled = false;
-    $("seal").textContent = "Seal my words";
+    $("seal").textContent = "Seal my rules";
   }
 });
 
 $("again").addEventListener("click", () => {
-  if ($("sing").disabled) return; // a test is still running
+  if (busy) return;
   stopPhone();
-  sealedRule = null;
-  for (const id of ["sealed", "voice-panel", "moment-panel", "siren-panel", "argue-panel", "argue-result"]) $(id).hidden = true;
+  clearTimeout(mailTimer);
+  sealed = null;
+  for (const id of ["sealed", "voice-panel", "life-panel", "mail-panel"]) $(id).hidden = true;
   $("rule-panel").hidden = false;
-  $("rope").replaceChildren();
-  $("rope").classList.remove("taut");
-  showError("run-error");
-  setPhone("idle", "All quiet", "Seal your words, then describe a moment.");
-  $("sentence").focus();
+  clearRope();
+  setPhone("idle", "All quiet", "Seal your rules, then let life happen.");
+  $("rules").focus();
 });
 
 /* ---- 2. record your voice (never uploaded) ---- */
@@ -245,269 +220,137 @@ $("record").addEventListener("click", async () => {
   $("voice-state").textContent = "Recording, up to 15 seconds…";
 });
 
-/* ---- speak instead of typing ---- */
+/* ---- 3. life happens ---- */
 
-let dictation = null;
-
-for (const button of document.querySelectorAll(".speak")) {
-  const target = $(button.dataset.for);
-  const status = document.querySelector(`[data-status="${button.dataset.for}"]`);
-  button.addEventListener("click", async () => {
-    if (dictation) {
-      if (dictation.button === button) dictation.recorder.stop();
-      return;
-    }
-    const type = window.MediaRecorder &&
-      ["audio/webm", "audio/mp4", "audio/ogg"].find((t) => MediaRecorder.isTypeSupported(t));
-    if (!type || !navigator.mediaDevices) {
-      status.textContent = "This browser can't record. Please type instead.";
-      return;
-    }
-    button.disabled = true;
-    let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch {
-      status.textContent = "The microphone is off. Please type instead.";
-      return;
-    } finally {
-      button.disabled = false;
-    }
-    const parts = [];
-    const active = new MediaRecorder(stream, { mimeType: type, audioBitsPerSecond: 64000 });
-    dictation = { button, recorder: active };
-    const timer = setTimeout(() => active.state === "recording" && active.stop(), 15000);
-    active.addEventListener("dataavailable", (e) => parts.push(e.data));
-    active.addEventListener("stop", async () => {
-      clearTimeout(timer);
-      stream.getTracks().forEach((track) => track.stop());
-      delete button.dataset.on;
-      button.textContent = "Speak instead";
-      button.disabled = true;
-      status.textContent = "Writing it down…";
-      try {
-        const response = await fetch("/api/transcribe", {
-          method: "POST", headers: { "Content-Type": type }, body: new Blob(parts, { type }),
-        });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error);
-        if (!data.text) throw new Error("I didn't catch that. Please try again.");
-        target.value = data.text;
-        press(button.dataset.for === "moment" ? ["moments"] : ["chips", "money-chips"], null);
-        status.textContent = "Check that the words are right.";
-      } catch (error) {
-        status.textContent = error.message || "Speech isn't available right now. Please type instead.";
-      } finally {
-        button.disabled = false;
-        dictation = null;
-      }
-    });
-    active.start();
-    button.dataset.on = "";
-    button.textContent = "Stop";
-    status.textContent = "Listening, up to 15 seconds…";
-  });
-}
-
-/* ---- 3. test a moment ---- */
-
-const waiting = {
-  notes: "Comparing this moment with your notes",
-  era: "Reading bank history",
-  pinecone: "Comparing with known scams",
-  apify: "Looking for public reports",
-  gemini: "Asking Gemini for a second opinion",
-};
-
-const findings = {
-  notes(d, item) {
-    item.append(el("strong", "Compared this moment with your notes"),
-      el("span", "Gemini estimates how well each note fits. At 70% or more, code brings back the best match."));
-    for (const { note, score } of d) item.append(el("span", `${percent(score)} · ${note}`));
-  },
-  era(d, item) {
-    const usual = d.typical === null ? "" : ` A typical payment is ${money(d.typical)}.`;
-    item.append(
-      el("strong", d.payee_known ? "This payee is in your recent history" : "This payee isn't in your recent history"),
-      el("span", `Era checked ${d.count} practice transactions.${usual}`));
-  },
-  pinecone(d, item) {
-    if (!d) return item.append(el("strong", "No similar scam found"), el("span", "Pinecone"));
-    item.append(el("strong", `Closest known pattern: ${d.label}`), el("span", `Pinecone similarity score: ${d.score}`));
-  },
-  apify(d, item) {
-    const when = new Date(d.at * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
-    item.append(el("strong", d.links.length ? "Search results for this kind of message" : "No public results found"),
-      el("span", `Apify web search from ${when}. Refreshed about once a day.`));
-    for (const result of d.links) {
-      const link = el("a", result.title);
-      link.href = result.url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer nofollow";
-      item.append(link);
-    }
-  },
-  gemini(d, item) {
-    item.append(el("strong", `${percent(d.pressure)} likely to be pressure`),
-      el("span", `${percent(d.regret)} chance of regret, in Gemini's opinion. It doesn't decide.`));
-  },
-};
-
-function showVerdict(data) {
-  const item = el("li", undefined, "verdict");
-  $("rope").append(item);
-  const isNote = sealedRule.kind === "note";
-  if (data.fires) reminder = data.words;
-  if (isNote && data.fires === true) {
-    item.append(el("strong", "You asked to remember this"), el("span", data.words, "words"));
-    $("rope").classList.add("taut");
-    ring();
-  } else if (isNote && data.fires === false) {
-    item.append(el("strong", "Nothing to bring back"),
-      el("span", "None of your notes seem to fit. That doesn't mean something is safe."));
-    setPhone("idle", "All quiet", "No note seems to fit this moment.");
-  } else if (isNote) {
-    item.append(el("strong", "Ulysses can't tell right now"),
-      el("span", "Gemini isn't available, so please read your notes yourself."));
-    setPhone("idle", "Can't check", "Please read your notes yourself.");
-  } else if (data.fires === true) {
-    item.append(el("strong", "The rope holds"), el("span", "This breaks your sealed rule, so Ulysses calls you."));
-    $("rope").classList.add("taut");
-    ring();
-  } else if (data.fires === false) {
-    item.append(el("strong", "Your rule allows this"), el("span", "Ulysses stays quiet. It only enforces what you sealed."));
-    setPhone("idle", "All quiet", "Your rule allows this one.");
-  } else {
-    item.append(el("strong", "Not enough to decide"),
-      el("span", "The bank history isn't available, so Ulysses can't tell if this payee is new. It won't call this safe."));
-    setPhone("idle", "Can't check", "The bank history isn't available. Try again soon.");
-  }
-  $("argue-panel").hidden = false;
-}
-
-async function runTest(body, listening) {
-  if (!sealedRule || $("sing").disabled) return;
-  stopPhone();
-  showError("run-error");
-  // Created on a click, because browsers block sound until the visitor acts.
-  const AudioApi = window.AudioContext || window.webkitAudioContext;
-  if (AudioApi) {
-    audioContext = audioContext || new AudioApi();
-    audioContext.resume().catch(() => {});
-  }
+function clearRope() {
   $("rope").replaceChildren();
   $("rope").classList.remove("taut");
-  $("sing").disabled = $("check").disabled = $("again").disabled = true;
-  setPhone("idle", "Listening", listening);
+}
+
+function knot(title, detail, className = "") {
+  const item = el("li", undefined, className);
+  item.append(el("strong", title));
+  if (detail) item.append(el("span", detail));
+  $("rope").append(item);
+  return item;
+}
+
+function showResult(result) {
+  const item = knot(`Checked against ${result.scores.length === 1 ? "your rule" : `all ${result.scores.length} of your rules`}`,
+    `Gemini's estimates, in ${(result.ms / 1000).toFixed(1)} seconds. At ${percent(THRESHOLD)} or more, code says the rule is at risk.`);
+  for (const { rule, score } of result.scores) {
+    item.append(el("span", `${percent(score)} · ${rule}`, score >= THRESHOLD ? "over" : ""));
+  }
+  if (result.hit) {
+    words = result.hit;
+    knot("The rope pulls tight", "You're about to break this rule, or already are, so Ulysses sends your voice.", "verdict")
+      .append(el("span", `“${result.hit}”`, "words"));
+    $("rope").classList.add("taut");
+    buzz();
+  } else {
+    knot("Ulysses stays quiet", "Nothing here seems to break your rules. It can miss things, so silence never means something is safe.", "verdict");
+    setPhone("idle", "All quiet", "Nothing seems to break your rules.");
+  }
+}
+
+function watchFromTop() {
+  stopPhone();
+  clearRope();
   if (matchMedia("(max-width: 820px)").matches) $("phone").scrollIntoView({ block: "start" });
+}
 
-  const items = {};
-  let finished = false;
-  const handle = (data) => {
-    if (data.type === "start") {
-      items[data.key] = el("li", undefined, "wait");
-      items[data.key].append(el("strong", waiting[data.key]));
-      $("rope").append(items[data.key]);
-    } else if (data.type === "step") {
-      const item = items[data.key];
-      item.replaceChildren();
-      item.className = data.ok ? "" : "off";
-      if (data.ok) findings[data.key](data.data, item);
-      else item.append(el("strong", `${waiting[data.key]}: not available`), el("span", "This check didn't run."));
-    } else if (data.type === "verdict") {
-      finished = true;
-      showVerdict(data);
-    }
-  };
-
+async function runEvent(event, button) {
+  if (busy || !sealed) return;
+  busy = true;
+  allowSound();
+  showError("event-error");
+  watchFromTop();
+  const buttons = [...$("events").querySelectorAll("button"), $("again")];
+  for (const other of buttons) other.disabled = true;
+  for (const other of buttons) other.removeAttribute("aria-current");
+  button.setAttribute("aria-current", "true");
+  setPhone("idle", "All quiet", "You haven't told Ulysses anything.");
+  knot(event.title, {
+    Email: "An example email arrives.", Calendar: "An example event appears in your calendar.",
+    Bank: "An example payment appears in your bank records.",
+  }[event.source]);
+  const waiting = knot("Checking your rules", "", "wait");
   try {
-    const reader = (await post("/api/run", body)).body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
-    for (;;) {
-      const { value, done } = await reader.read();
-      buffer += decoder.decode(value, { stream: !done });
-      const lines = buffer.split("\n");
-      buffer = lines.pop();
-      for (const line of lines) if (line) handle(JSON.parse(line));
-      if (done) break;
-    }
-    if (!finished) throw new Error("The connection dropped before Ulysses finished. Please try again.");
+    const result = await request("/api/event", { event: event.id });
+    waiting.remove();
+    showResult(result);
   } catch (error) {
-    showError("run-error", error.message);
-    if (!finished) setPhone("idle", "Interrupted", "The test didn't finish.");
+    waiting.remove();
+    knot("Ulysses couldn't check this", "It never treats a failed check as safe.", "off");
+    showError("event-error", error.message);
+    setPhone("idle", "Couldn't check", "That doesn't mean it's safe.");
   } finally {
-    $("sing").disabled = $("check").disabled = $("again").disabled = false;
+    busy = false;
+    for (const other of buttons) other.disabled = false;
   }
 }
 
-$("sing").addEventListener("click", () => runTest({}, sirens[sealedRule.kind].whisper));
-$("moment-panel").addEventListener("submit", (submit) => {
-  submit.preventDefault();
-  runTest({ moment: $("moment").value }, "Checking your notes…");
-});
+/* ---- 4. a real email ---- */
 
-/* ---- 4. try to talk it round ---- */
+const clock = (seconds) => new Date(seconds * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
 
-const tacticNames = {
-  urgency: "Urgency", secrecy: "Secrecy", authority: "Claiming authority", excuse: "“Just this once”",
-};
-
-$("argue-panel").addEventListener("submit", async (submit) => {
-  submit.preventDefault();
-  const box = $("argue-result");
-  box.hidden = false;
-  box.replaceChildren(el("span", "Pulling…"));
-  $("argue").disabled = true;
+async function startMail() {
+  const mine = sealed;
+  let status;
   try {
-    const data = await (await post("/api/argue", { text: $("argument").value })).json();
-    box.replaceChildren(
-      el("strong", data.held ? "The rope holds. Nothing changed." : "Warning: your sealed words changed."),
-      el("span", `Seal before: ${data.before.slice(0, 12)}. Seal after: ${data.after.slice(0, 12)}.`));
-    if (!data.tactics) box.append(el("span", "Gemini isn't available to name your tactics. The seal was still checked."));
-    for (const [key, value] of Object.entries(data.tactics || {})) {
-      const row = el("div");
-      const meter = el("meter");
-      meter.max = 1;
-      meter.value = value;
-      meter.setAttribute("aria-label", tacticNames[key]);
-      row.append(el("span", tacticNames[key]), meter, el("span", percent(value)));
-      box.append(row);
-    }
-  } catch (error) {
-    box.replaceChildren(el("span", error.message, "error"));
-  } finally {
-    $("argue").disabled = false;
+    status = await request("/api/mail");
+  } catch {
+    return; // the example events still work
   }
-});
-
-/* ---- the crew ---- */
-
-const crew = {
-  era: ["Era", "Reads a practice bank account, for money rules"],
-  pinecone: ["Pinecone", "Matches messages to known scams, for one money rule"],
-  apify: ["Apify", "Finds public reports, for one money rule"],
-  gemini: ["Gemini", "Compares each moment with your notes"],
-  deepgram: ["Deepgram", "Turns speech into text, and made the sample voice"],
-  agentmail: ["AgentMail", "Not used in this demo yet"],
-  box: ["Box", "Not used in this demo yet"],
-  telegram: ["Telegram", "Not used in this demo yet"],
-};
-
-async function loadCrew() {
-  let connectors = null;
-  try {
-    const response = await fetch("/api/status");
-    if (response.ok) connectors = (await response.json()).connectors;
-  } catch { /* shown below as unknown */ }
-  for (const [key, [name, job]] of Object.entries(crew)) {
-    const on = connectors && connectors[key];
-    const item = el("li", undefined, on ? "" : "off");
-    item.append(el("strong", name), el("span", job),
-      el("span", on ? "Connected" : connectors ? "Not connected" : "Status unknown", "state"));
-    $("crew").append(item);
-  }
+  if (!status.inbox || mine !== sealed) return;
+  $("mail-to").textContent = status.inbox;
+  $("mail-code").textContent = status.code;
+  $("mail-link").href = `mailto:${status.inbox}?subject=${encodeURIComponent(`Your order is confirmed [${status.code}]`)}` +
+    `&body=${encodeURIComponent("Delivery today, 5-6 pm: honey almond granola x2, milk, bananas, bread.")}`;
+  $("mail-state").textContent = "";
+  $("mail-panel").hidden = false;
 }
 
-loadExamples();
-loadCrew();
+$("mail-link").addEventListener("click", () => {
+  allowSound();
+  $("mail-state").textContent = "Once you've sent it, keep this page open so you can watch. Your own Ulysses doesn't need a page open.";
+  clearTimeout(mailTimer);
+  waitForMail(sealed, Date.now());
+});
+
+// AgentMail's signal usually starts the check. After 20 seconds, the page also
+// asks for a backup check, in case the signal was missed.
+async function waitForMail(mine, started) {
+  if (!mine || mine !== sealed) return;
+  const elapsed = Date.now() - started;
+  let problem = "";
+  try {
+    const { result } = await request(`/api/mail${elapsed > 20000 ? "?backup" : ""}`);
+    if (mine !== sealed) return;
+    if (result && !busy) return showMail(result);
+  } catch (error) {
+    if (error.status === 409) {
+      $("mail-state").textContent = error.message;
+      return;
+    }
+    problem = error.message;
+  }
+  if (elapsed > 5 * 60 * 1000) {
+    $("mail-state").textContent = "Nothing has arrived after 5 minutes. Check the address and the code, or use one of the events above.";
+    return;
+  }
+  if (problem) $("mail-state").textContent = `${problem} Still trying…`;
+  mailTimer = setTimeout(() => waitForMail(mine, started), 3000);
+}
+
+function showMail(result) {
+  $("mail-state").textContent = "Your email arrived. To try another one, start over and use the new code.";
+  watchFromTop();
+  knot("Your real email arrived", `AgentMail received it at ${clock(result.arrived)}.`);
+  knot("Ulysses read it", result.signaled
+    ? `AgentMail's signal reached Ulysses, and it finished checking ${Math.max(0, result.checked - result.arrived).toFixed(1)} seconds after the email arrived.`
+    : "AgentMail's signal hadn't done the job yet, so a backup check found the email.");
+  showResult(result);
+}
+
+load();

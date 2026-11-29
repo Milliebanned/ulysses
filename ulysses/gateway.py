@@ -110,27 +110,6 @@ class Gateway:
         label = f"{provider}:{name}" if name else provider
         raise LookupError(f"no connector {label!r} is available to this Sprite")
 
-    def status(self) -> dict[str, bool]:
-        """Which connectors Ulysses needs, and whether each is available."""
-        wanted = {
-            "gemini": ("gemini", None),
-            "era": ("era", None),
-            "agentmail": ("agentmail", None),
-            "pinecone": ("pinecone", None),
-            "box": ("box", None),
-            "apify": ("apify", None),
-            "deepgram": ("deepgram", None),
-            "telegram": ("custom_api", "telegram"),
-        }
-        out = {}
-        for label, (provider, name) in wanted.items():
-            try:
-                self.base_url(provider, name)
-                out[label] = True
-            except LookupError:
-                out[label] = False
-        return out
-
     # ---- requests --------------------------------------------------------
     def request(
         self,
